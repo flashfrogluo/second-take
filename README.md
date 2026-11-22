@@ -364,11 +364,11 @@ npx skills add flashfrogluo/second-take
 
 ## 隐私保护
 
-> **EN** — Privacy: nothing is sent to the author and there is no background collection. The only network call is when you paste a share link: your own machine fetches that shared conversation from its platform (DeepSeek only for now).
+> **EN** — Privacy: nothing is sent to the author and there is no background collection. There is no network call: when you paste a share link, you open the page and copy the text yourself.
 
 - 诊断全程发生在你与 AI 的这次对话里。本 skill **不向作者发送任何内容**，也没有任何后台采集。
-- 唯一的联网动作，是**你主动贴分享链接**时：由你自己的机器向那个平台（目前只适配 DeepSeek）请求该分享对话的正文，再交给当前 AI 分析。**它不经过作者，也不会被作者留存。**
-- 换句话说：你的内容不交给作者，但贴链接时会交给链接所属的平台——这两件事不是一回事，这里说清楚。
+- **没有联网动作**：贴分享链接时，是**你自己**打开页面、复制正文，再粘给当前 AI。本 skill 不发起任何请求，内容**不经过作者，也不会被作者留存**。
+- 换句话说：你的内容不交给作者，也不会被本 skill 转发给任何平台；唯一经手的是你自己的复制粘贴。
 - 您贴进来的需求、对话、提示词、出图，**只用于这次诊断**，不会被收集、训练或外传。
 - 如果您自愿把脱敏后的案例贡献出来（见下节），那是您**主动**提供的，跟自动采集没关系。
 

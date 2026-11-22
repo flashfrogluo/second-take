@@ -379,7 +379,7 @@ Use **Color grading** (polish wording and style only, never structure or facts) 
 ## Privacy
 
 - The diagnosis happens entirely inside this conversation. This skill **sends nothing to the author** and has no background collection.
-- The one network call is **when you paste a share link**: your own machine requests that shared conversation from the platform (currently DeepSeek only) and hands the text to the AI you are already talking to. **It never passes through the author.**
+- There is no network call. When you paste a share link, **you** open the page and copy the text yourself; the skill sends nothing.
 - In other words: your content does not go to the author, but pasting a link does send it to that link's platform. Those are different things, so they are stated separately.
 - The requirements, conversations, prompts, and outputs you paste are **used only for this diagnosis** — never collected, trained on, or leaked.
 - If you voluntarily contribute a sanitized case (see next section), that's your **active** contribution, unrelated to automatic collection.
