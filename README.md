@@ -37,13 +37,11 @@ Second Take 只做一件事——把那句“不对”拆开，说清楚是哪�
 npx skills add flashfrogluo/second-take
 ```
 
-> **分享给别人时直接给链接**，不要让对方去搜：搜 `second-take` 会撞上同名子串（scrump / thumbnail 之类）与排序劣势，`second take` 带空格又会落到语义检索按安装量排序。直链见下方 GitHub 与 skills.sh 两处。
+> **分享给别人时直接发链接**，比让对方自己搜更快、更准。搜索时的写法见文末「安装」一节。
 
 支持范围以 `skills` CLI 的当前版本为准——清单随版本变化，安装时会列出你的版本支持哪些。
 
 上面没列到的运行时也能用。本 skill 就是一份 Markdown，只要对方读 `SKILL.md` 就行。WorkBuddy 和 DeepSeek Harness 就属于这种：它们不走 skills CLI，而是各自读自己的 skills 目录，路径见下表。
-
-> ⭐ **如果它帮到你了，点一下右上角的 Star** —— 会进入你账号的 Stars 列表，方便随时找回；点 **Watch** 可订阅更新。这是目前唯一能让我知道“有人在用”的信号。
 
 ---
 
@@ -389,6 +387,8 @@ npx skills add flashfrogluo/second-take
 做这个 skill 的动机来自两个身份交叉：做影像时对「为什么这一镜不对」特别敏感；日常用 AI 时又反复遇到同一个痛点——模型的「深度思考」质量不稳定，逻辑跳步、漏掉明确要求过的维度。
 
 使用建议、测评反馈、能做语料的真实对话、合作想法，都欢迎提 issue / PR，或发邮件到 **flashfrogluo@gmail.com**。
+
+如果它有用，Star 一下是最好的支持；想跟更新可以点 **Watch**（订阅 Releases）。
 
 ## License
 
