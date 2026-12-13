@@ -13,7 +13,6 @@
 [![Version](https://img.shields.io/github/v/release/flashfrogluo/second-take?style=flat&label=version)](CHANGELOG.md)
 [![Agent-Skill](https://img.shields.io/badge/Agent--Skill-agentskills.io-111111?logo=openai)](https://agentskills.io)
 [![Second Take · 再来一条 on AI Agents Listing](https://aiagentslisting.com/second-take/badge.svg?claim=22e45ea6aba9fc6b6ea6e23f03fe4be5)](https://aiagentslisting.com/mcp/second-take)
-[![Last commit](https://img.shields.io/github/last-commit/flashfrogluo/second-take?style=flat)](https://github.com/flashfrogluo/second-take/commits/main)
 [![CI](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml/badge.svg)](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml)
 
 This is the detailed English guide for **Second Take**, a skill that reviews another AI's reasoning and produces a precise instruction you can paste straight back into the original chat.
@@ -380,7 +379,7 @@ Use **Color grading** (polish wording and style only, never structure or facts) 
 ## Privacy
 
 - The diagnosis happens entirely inside this conversation. This skill **sends nothing to the author** and has no background collection.
-- There is no network call. When you paste a share link, **you** open the page and copy the text yourself; the skill sends nothing.
+- No network by default. When you paste a share link, **you** open the page and copy the text yourself; the skill sends nothing. Only if you explicitly ask will it run `scripts/fetch_share.py` to fetch that one DeepSeek link (read-only, no credentials, never follows links found inside the conversation).
 - In other words: your content does not go to the author, but pasting a link does send it to that link's platform. Those are different things, so they are stated separately.
 - The requirements, conversations, prompts, and outputs you paste are **used only for this diagnosis** — never collected, trained on, or leaked.
 - If you voluntarily contribute a sanitized case (see next section), that's your **active** contribution, unrelated to automatic collection.

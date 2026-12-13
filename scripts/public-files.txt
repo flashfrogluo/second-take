@@ -47,6 +47,7 @@ references/硬约束详解.md
 references/经验提炼与思维习惯.md
 references/自生成rubric元指令.md
 scripts/README.md
+scripts/fetch_share.py
 scripts/package_files.py
 scripts/public-files.txt
 scripts/release.sh

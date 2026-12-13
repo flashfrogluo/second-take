@@ -9,7 +9,6 @@
 [![Version](https://img.shields.io/github/v/release/flashfrogluo/second-take?style=flat&label=version)](CHANGELOG.md)
 [![Agent-Skill](https://img.shields.io/badge/Agent--Skill-agentskills.io-111111?logo=openai)](https://agentskills.io)
 [![Second Take · 再来一条 on AI Agents Listing](https://aiagentslisting.com/second-take/badge.svg?claim=22e45ea6aba9fc6b6ea6e23f03fe4be5)](https://aiagentslisting.com/mcp/second-take)
-[![Last commit](https://img.shields.io/github/last-commit/flashfrogluo/second-take?style=flat)](https://github.com/flashfrogluo/second-take/commits/main)
 [![CI](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml/badge.svg)](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml)
 
 [![Second Take 主视觉：待改善的 AI 成果 → 重拍单 → 更好的 AI 产出](docs/assets/hero.svg)](https://github.com/flashfrogluo/second-take)
@@ -238,7 +237,7 @@ npx skills add flashfrogluo/second-take
 深度思考：……
 ```
 
-给的如果是链接，它会让你把页面内容粘过来（**skill 运行时不联网**，不发任何请求）。拿到后会先跟您确认主指令、追加指令、产出物分别是哪条。
+给的如果是链接，**默认**让你把页面内容粘过来（skill 默认不联网，不主动发请求）。你明确说「抓一下」时，才会用 `scripts/fetch_share.py` 只读抓取**那一条** DeepSeek 分享链接，不带凭证、不跟随链接里的其它链接。拿到后会先跟您确认主指令、追加指令、产出物分别是哪条。
 
 可选输入包括：素材描述（画面元素描述）、目标产物、参考素材，以及您在后续轮次追加的指令（比如“不要分点，输出一长条”）。缺哪一项，依赖它的检查项就直接判“无”。
 
@@ -365,7 +364,7 @@ npx skills add flashfrogluo/second-take
 
 ## 隐私保护
 
-> **EN** — Privacy: nothing is sent to the author and there is no background collection. There is no network call: when you paste a share link, you open the page and copy the text yourself.
+> **EN** — Privacy: nothing is sent to the author and there is no background collection. No network by default: when you paste a share link, you open the page and copy the text yourself. Only if you explicitly ask will it run `scripts/fetch_share.py` to fetch that one DeepSeek link (read-only, no credentials).
 
 - 诊断全程发生在你与 AI 的这次对话里。本 skill **不向作者发送任何内容**，也没有任何后台采集。
 - **没有联网动作**：贴分享链接时，是**你自己**打开页面、复制正文，再粘给当前 AI。本 skill 不发起任何请求，内容**不经过作者，也不会被作者留存**。

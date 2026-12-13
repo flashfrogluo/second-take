@@ -131,7 +131,7 @@ The more precise your information, the more precise the diagnosis. Provide the f
 ## Privacy
 
 - The diagnosis happens entirely inside this conversation. This skill **sends nothing to the author** and has no background collection.
-- There is no network call. When you paste a share link, **you** open the page and copy the text yourself; the skill sends nothing.
+- No network by default. When you paste a share link, **you** open the page and copy the text yourself; the skill sends nothing. Only if you explicitly ask will it run `scripts/fetch_share.py` to fetch that one DeepSeek link (read-only, no credentials, never follows links found inside the conversation).
 - The requirements, conversations, prompts, and outputs you paste are **used only for this diagnosis** — never collected, trained on, or leaked.
 - If you voluntarily contribute a sanitized case (see next section), that's your **active** contribution, unrelated to automatic collection.
 
@@ -213,7 +213,7 @@ Paste the body of `SKILL.md` directly into a chat. The files under `references/`
 - Follows the **agentskills.io** open standard: 6 fields total (`name` / `description` / `license` / `compatibility` / `metadata` / `allowed-tools`); this skill uses the first 5, omits `allowed-tools`, and uses no platform-private fields (such as Cursor's `paths` or Codex's `agents/openai.yaml`), so it won't be silently stripped by other runtimes.
 - Directory name matches `name` exactly: `second-take`.
 - All `references/` links use relative paths, with no machine-specific absolute paths.
-- Pure Markdown — no scripts, no network requests, no system dependencies. Install is trust-by-default and won't trigger security-audit warnings.
+- Pure Markdown — no system dependencies, no network calls unless you explicitly ask for one share link to be fetched. Install is trust-by-default and won't trigger security-audit warnings.
 
 ---
 
