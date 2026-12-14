@@ -1,7 +1,7 @@
 {
   "name": "second-take",
   "displayName": "Second Take",
-  "version": "1.7.7",
+  "version": "1.7.8",
   "description": "Diagnose visible reasoning errors and turn them into an adaptive rubric for the next revision.",
   "suggestedPrompts": [
     "检查这段推理，把有证据的错误转成个性化 Rubric",

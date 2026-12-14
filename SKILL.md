@@ -4,7 +4,7 @@ description: "Diagnose visible reasoning errors and build an adaptive rubric for
 license: MIT
 compatibility: "Markdown review by default. Only explicit DeepSeek share retrieval requires Python 3 and network access. Installation may use the network."
 metadata:
-  version: "1.7.7"
+  version: "1.7.8"
   author: flashfrogluo
   spec: agentskills.io
 ---

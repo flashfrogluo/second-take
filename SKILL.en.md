@@ -4,7 +4,7 @@ description: 'Review an existing AI answer, code change or prompt. Diagnose visi
 license: MIT
 compatibility: 'Markdown review. Optional DeepSeek share retrieval needs Python 3 and network access on explicit request.'
 metadata:
-  version: "1.7.7"
+  version: "1.7.8"
   author: flashfrogluo
 ---
 

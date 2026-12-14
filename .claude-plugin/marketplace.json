@@ -6,14 +6,14 @@
     "url": "https://github.com/flashfrogluo"
   },
   "metadata": {
-    "version": "1.7.7"
+    "version": "1.7.8"
   },
   "plugins": [
     {
       "name": "second-take",
       "source": ".",
       "description": "诊断可见推理中的偏差，将已知缺陷和任务要求转化为个性化 Rubric，生成可粘回原对话的重拍单。",
-      "version": "1.7.7",
+      "version": "1.7.8",
       "category": "productivity",
       "tags": ["ai-reasoning", "prompt-qa", "retake-note", "review", "quality-assurance"],
       "strict": false,
