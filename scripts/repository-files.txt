@@ -13,3 +13,4 @@ scripts/schedule/install-schedule.sh
 scripts/schedule/uninstall-schedule.sh
 scripts/stats.sh
 scripts/sync-local.sh
+tests/test_revision.py

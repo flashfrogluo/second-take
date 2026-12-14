@@ -41,11 +41,14 @@ def check_retake_note(text, original=None):
     problems = []
 
     text = text.replace("\r\n", "\n")
-    fence = re.compile(r"(?m)^```[^\n]*\n(.*?)^```[ \t]*$", re.S)
+    fence = re.compile(r"(?m)^```(?!`)[^\n]*\n(.*?)^```[ \t]*$", re.S)
     blocks = fence.findall(text)
     outside = fence.sub("\n", text)
     # 1) 诊断条目 — a diagnosis heading, or a bulleted list using diagnosis words.
-    has_diag_heading = bool(re.search(r'诊断|问题定位|缺陷清单|错误清单|\bdiagnosis\b', outside, re.I))
+    # A heading alone is not a diagnosis. Look for content after the label.
+    has_diag_heading = bool(re.search(
+        r'(?im)^[ #*_-]*(?:诊断|问题定位|缺陷清单|错误清单|diagnosis\b)'
+        r'[：:\s*#_-]*\w', outside))
     diag_hits = sum(1 for h in DIAGNOSIS_HINTS if h in outside)
     diagnosis_ok = has_diag_heading or (_has_bullets(outside) and diag_hits >= 2)
     if not diagnosis_ok:
@@ -72,7 +75,8 @@ def check_retake_note(text, original=None):
     if not constraint_ok:
         problems.append("可复制指令内部缺少约束；关键词检查不证明约束正确")
 
-    return {"diagnosis": diagnosis_ok,
+    return {"scope": "structure_only", "semantic_check": "not_run",
+            "diagnosis": diagnosis_ok,
             "instruction": instruction_ok,
             "constraint": constraint_ok,
             "problems": problems}
@@ -168,6 +172,12 @@ def run_negative_tests():
     )
     split = "诊断：数量错。\n```\n仅把数量改为3\n```\n```\n任务：整理访谈并按工作场景编写员工手册。\n必须保留原文人名。\n不要加入未提及的制度。\n```"
     cases += (("跨代码块拼接", split),)
+    payload = "\n```text\n必须修正数量。\n不要改编号。\n只输出 JSON。\n```"
+    cases += (
+        ("空诊断标题", "# 诊断" + payload),
+        ("否定诊断", "无需诊断" + payload),
+        ("围栏长度不符", "诊断：数量错。" + payload.replace("```text", "````text")),
+    )
     for label, bad in cases:
         res = check_retake_note(bad)
         if not res["problems"]:
