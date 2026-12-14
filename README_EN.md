@@ -7,15 +7,30 @@
 [![Second Take · 再来一条 on AI Agents Listing](https://aiagentslisting.com/second-take/badge.svg?claim=22e45ea6aba9fc6b6ea6e23f03fe4be5)](https://aiagentslisting.com/mcp/second-take)
 [![CI](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml/badge.svg)](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml)
 
-**Fix what failed. Preserve what worked.**
+## Reasoning diagnosis + a task-specific rubric
 
-You cut a five-shot plan down to three. The count is right, but the closing logo is gone. You ask the AI to bring it back, and it rewrites the two shots you already approved.
+**Turn a flaw in the last answer into a test the next answer must pass.**
 
-Second Take is an open-source skill for reviewing AI outputs across revisions. It turns a conversation into a **retake note** that specifies what to change, what to preserve and how to verify the next draft. You can use a separate model for review, then paste the note into the chat that holds the original work and assets.
+Second Take reviews an AI draft against your latest brief. When you supply a reasoning excerpt, it checks where a premise, inference or trade-off departs from the evidence. With only the answer, it flags observable mismatches and leaves the cause open.
+
+The full workflow combines two sources of criteria in a **retake note**. The reviewer captures failures from prior drafts. The original AI adds domain checks before rewriting. It must keep the reviewer’s checks intact and verify the result against both sets before delivery.
 
 [中文](README.md) · [Install](#installation) · [Walkthrough](https://flashfrogluo.github.io/second-take/index-en.html) · [Changelog](CHANGELOG.md)
 
 ![Draft, retake note and verification](docs/assets/hero.svg)
+
+## How the rubric adapts
+
+The [43 review criteria](references/优化与检查指令自查rubric.md) check the **retake note**. The [task-specific rubric](references/自生成rubric元指令.md) checks the **revised work**. Its contents change with the brief, the user's approvals and the mistakes already observed.
+
+| Stage | Who decides | What goes into the check |
+|---|---|---|
+| Diagnose | Reviewer | Identify the claim, compare it with the evidence and name the unsupported inference |
+| Prevent recurrence | Reviewer | Convert a confirmed failure into a pass/fail question. Include what must remain intact |
+| Anticipate new errors | Original AI | Derive additional criteria from the active brief and domain knowledge before drafting |
+| Verify | Original AI | Check one observable condition per question and cite the evidence. Unsupported passes do not count |
+
+The old draft cannot set its own standard. Only explicit user approval makes a prior choice binding. The short path usually checks the fix and preservation directly. Ask for a full review to see the detailed workflow.
 
 ## When is a separate review worth it?
 
@@ -27,7 +42,22 @@ For a code review, bring the failing test and the behavior that must still pass.
 
 Paste the [general prompt](prompts/abc-en.md) or [DeepSeek prompt](prompts/for-deepseek-en.md) into a review chat with your brief and current answer. Visible reasoning is optional. Remove sensitive information first.
 
-**Example**　You asked for five shots, then cut the list to three. The count is now right, but shot three lost the logo. Shots one and two are approved. The logo file is missing.
+### Worked example · A missing logo
+
+The client cut a five-shot plan to three, approved shots one and two, and kept the logo requirement. The logo file has not arrived. The new draft omits the logo.
+
+> Illustrative reasoning excerpt — “The client cut the last two shots. The logo was in shot five, so the logo requirement is gone.”
+
+**Diagnosis.** The editor removed the shot that carried the logo. Nothing in the updated brief removed the obligation to show it. Restoring shot five would break the new shot limit.
+
+| Source | Selected rubric question | Evidence |
+|---|---|---|
+| Prior failure | Does shot three end with a logo hold? | Final action in the new shot list |
+| Updated brief | Are there exactly three shots? | Shot count |
+| Approved content | Are the first two shots unchanged? | Compare with the approved draft |
+| Production check | Is the missing logo marked as pending? | Compare the asset list with the delivery status |
+
+If the client approves an unbranded cut instead, retire the logo check. Keeping it would reintroduce an obsolete requirement.
 
 **Paste this retake note into the original chat**
 
@@ -35,7 +65,8 @@ Paste the [general prompt](prompts/abc-en.md) or [DeepSeek prompt](prompts/for-d
 Keep the three-shot plan. The earlier five-shot brief has been superseded.
 Keep shots one and two verbatim. Preserve the action and duration of shot three and end it with a logo hold.
 Mark the asset as pending if the file is missing. Do not invent a brand or claim the composite is finished.
-Return only the revised shot list. Check the count, the first two shots and the final beat.
+Before drafting, add verifiable production checks without relaxing the requirements above.
+Check the evidence for each item in the combined list. Return only the revised shot list.
 ```
 
 This checks a shot list. Confirming the logo in the rendered video requires the footage. In a new chat, supply the original table and any necessary assets again.
