@@ -4,7 +4,7 @@ description: "Review an existing AI answer or prompt and produce a retake note t
 license: MIT
 compatibility: "Markdown review by default. Only explicit DeepSeek share retrieval requires Python 3 and network access. Installation may use the network."
 metadata:
-  version: "1.7.5"
+  version: "1.7.6"
   author: flashfrogluo
   spec: agentskills.io
 ---

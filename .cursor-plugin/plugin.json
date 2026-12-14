@@ -2,7 +2,7 @@
   "name": "second-take",
   "displayName": "Second Take",
   "description": "Review an AI output against the current brief and write a retake note with changes, keep items and checks.",
-  "version": "1.7.5",
+  "version": "1.7.6",
   "author": {
     "name": "flashfrogluo",
     "url": "https://github.com/flashfrogluo"

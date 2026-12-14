@@ -1,7 +1,7 @@
 {
   "name": "second-take",
   "displayName": "Second Take",
-  "version": "1.7.5",
+  "version": "1.7.6",
   "description": "Review an AI output against the current brief and write a retake note with changes, keep items and checks.",
   "suggestedPrompts": [
     "帮我看看这段深度思考对不对",

@@ -6,14 +6,14 @@
     "url": "https://github.com/flashfrogluo"
   },
   "metadata": {
-    "version": "1.7.5"
+    "version": "1.7.6"
   },
   "plugins": [
     {
       "name": "second-take",
       "source": ".",
       "description": "针对现有 AI 产物生成重拍单，列明要修正的问题、要保留的内容和验收条件。",
-      "version": "1.7.5",
+      "version": "1.7.6",
       "category": "productivity",
       "tags": ["ai-reasoning", "prompt-qa", "retake-note", "review", "quality-assurance"],
       "strict": false,
