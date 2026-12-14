@@ -80,6 +80,18 @@ class TriggerCoverageTests(unittest.TestCase):
             self.assertIn("1.7.4", text)
             self.assertIn("--from-local", text)
 
+    def test_rubric_contract_markers(self):
+        for path in [ROOT / 'SKILL.md', ROOT / 'SKILL.en.md',
+                     *sorted((ROOT / 'prompts').glob('*.md'))]:
+            with self.subTest(path=path.name):
+                text = path.read_text(encoding='utf-8')
+                english = path.name.endswith(('-en.md', '.en.md'))
+                markers = (('[Known defects]', '[Task-specific rubric]', 'Never replace or relax',
+                            'Missing evidence means unknown') if english else
+                           ('已知缺陷', '个性化 Rubric', '不得替换或放宽', '缺少依据标为无法判断'))
+                for marker in markers:
+                    self.assertIn(marker, text)
+
     def test_description_stays_compact(self):
         # 路由入口越长越容易漂移；超出预算时先想清楚要加什么
         self.assertLessEqual(len(self.desc), 700, f'description 已 {len(self.desc)} 字符，超出 700 预算')

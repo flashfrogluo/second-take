@@ -105,6 +105,10 @@ mark pass, defect, insufficient evidence or not applicable.
 
 ### 2. Retake note
 
+Default to a compact note with the current task, precise corrections, approved content and two checks covering the fix and preservation. Include a relevant domain check for a hard domain constraint. For a detailed review, use the full template below. Skip additional rubric generation when the user requests brevity, the brief is minimal, all defects are already enumerated in a stable draft, or the target cannot produce observable checks.
+
+When a visible argument is available, identify the premise, the disputed inference and the evidence. Example: dropping shot five does not cancel a logo requirement. Ask whether the final shot still specifies the logo hold. If the client later requests an unbranded cut, retire that check.
+
 A single fenced block. The user copies the whole thing into the original conversation.
 
 ```text
@@ -125,24 +129,19 @@ State the current task and all active constraints. Omit secrets, unrelated perso
 2. ...
 
 [Output requirements]
-- Output only the final answer. No analysis, no change log, no comparison, no suggestions.
+- Use the requested format. Include analysis, comparisons or suggestions only when requested.
 - Do not use reasoning-style phrasing ("the user is asking", "I need to", "first, let me").
 - Do not restate these instructions in the answer.
 
-[Acceptance criteria]
-Check only applicable acceptance criteria. Do not add filler.
-1. ...
+[Known defects]
+Turn each confirmed issue above into a separate acceptance question. Identify the source requirement and where to check the revision. Check resolved issues only for recurrence. Retire superseded requirements. Do not infer hidden causes.
 
-[Self-check]
-Before you output, answer these for yourself. Output only if every answer is yes.
-1. Does the answer follow the structure above, section by section?
-2. Is each active requirement addressed and all approved content preserved?
-3. Are all placeholders and examples replaced with real content?
-4. Is the answer free of unrequested process commentary?
-5. Is the answer free of unnecessary repetition?
-6. ...
+[Task-specific rubric]
+Before drafting, add criteria grounded in the active brief, explicit approvals and domain knowledge. Test one observable condition per question. Yes means pass. Prior formatting alone is not a standard. Additional checks cannot expand the edit scope.
+Merge both sets of checks. Never replace or relax the known defect checks. For a simple edit, check the fix and preservation directly without padding the list.
 
-If any answer is no, fix it before outputting. Do not output the check itself.
+[Draft self-check]
+Verify each item against the revision. Missing evidence means unknown, never pass. Correct failures within scope and recheck preserved work. Return the requested artifact without the internal checklist.
 
 Answer in the language and format requested by the user.
 

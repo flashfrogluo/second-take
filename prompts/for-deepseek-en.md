@@ -57,11 +57,15 @@ State the current task and all active constraints. Omit secrets, unrelated perso
 1. Section one: ……
 2. Section two: ……
 
-[Judging criteria] (have DeepSeek define what "good" means in this domain; every item must state "on what basis"; no bare adjectives; criteria may come only from user instruction and common sense, never from the shape of the previous answer)
-- ……
+[Known defects]
+Turn each confirmed issue above into a separate acceptance question. Identify the source requirement and where to check the revision. Check resolved issues only for recurrence. Retire superseded requirements. Do not infer hidden causes.
 
-[Draft self-check] (10–12 Yes/No items; anything answered "no" gets fixed on the spot; e.g. "any thinking-aloud tone", "any leftover placeholders", "are all fields present")
-- Output only the body text — no unrequested analysis, thinking process or change notes; retain comparison tables when requested.
+[Task-specific rubric]
+Before drafting, add criteria grounded in the active brief, explicit approvals and domain knowledge. Test one observable condition per question. Yes means pass. Prior formatting alone is not a standard. Additional checks cannot expand the edit scope.
+Merge both sets of checks. Never replace or relax the known defect checks. For a simple edit, check the fix and preservation directly without padding the list.
+
+[Draft self-check]
+Verify each item against the revision. Missing evidence means unknown, never pass. Correct failures within scope and recheck preserved work. Return the requested artifact without the internal checklist.
 
 [Output requirements]
 Output the requested deliverable without task-planning commentary. Preserve requested tables, lists, JSON, code and wording; do not globally ban ordinary words. Template formatting applies only when compatible with the user’s format.
