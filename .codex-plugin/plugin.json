@@ -1,7 +1,7 @@
 {
   "name": "second-take",
-  "version": "1.7.6",
-  "description": "Review an AI output against the current brief and write a retake note with changes, keep items and checks.",
+  "version": "1.7.7",
+  "description": "Diagnose visible reasoning errors and turn them into an adaptive rubric for the next revision.",
   "author": {
     "name": "flashfrogluo",
     "url": "https://github.com/flashfrogluo"
@@ -14,14 +14,14 @@
   "hooks": {},
   "interface": {
     "displayName": "Second Take",
-    "shortDescription": "Review an AI draft and plan targeted fixes",
-    "longDescription": "Compare a draft, code change or prompt with the latest requirements. Paste the retake note into the original chat and check the revision. Visible reasoning is optional. Share links are read only on explicit request when supported.",
+    "shortDescription": "Reasoning diagnostics and adaptive rubrics",
+    "longDescription": "Review a draft, code change or prompt. Combine confirmed failures with task-specific criteria in an adaptive rubric. Paste the retake note into the original chat and check the revision. Visible reasoning is optional. Share links are read only on explicit request when supported.",
     "developerName": "flashfrogluo",
     "category": "Productivity",
     "capabilities": ["Read"],
     "defaultPrompt": [
-      "帮我看看这段深度思考对不对",
-      "这个回答很难用，帮我生成重拍单"
+      "检查这段推理，把有证据的错误转成个性化 Rubric",
+      "对照最新要求生成重拍单，保留已确认的内容"
     ],
     "websiteURL": "https://flashfrogluo.github.io/second-take/",
     "privacyPolicyURL": "https://github.com/flashfrogluo/second-take/blob/main/.github/SECURITY.md",

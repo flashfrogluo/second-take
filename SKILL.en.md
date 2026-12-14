@@ -1,10 +1,10 @@
 ---
 name: second-take
-description: 'Review an existing AI answer, code change, prompt or visible reasoning. Write a retake note for the original conversation. Exclude new creation, casual chat and simple lookup.'
+description: 'Review an existing AI answer, code change or prompt. Diagnose visible reasoning errors and build an adaptive rubric from confirmed defects and current requirements. Write a retake note for the original conversation. Exclude new creation, casual chat and simple lookup.'
 license: MIT
 compatibility: 'Markdown review. Optional DeepSeek share retrieval needs Python 3 and network access on explicit request.'
 metadata:
-  version: "1.7.6"
+  version: "1.7.7"
   author: flashfrogluo
 ---
 

@@ -1,11 +1,11 @@
 {
   "name": "second-take",
   "displayName": "Second Take",
-  "version": "1.7.6",
-  "description": "Review an AI output against the current brief and write a retake note with changes, keep items and checks.",
+  "version": "1.7.7",
+  "description": "Diagnose visible reasoning errors and turn them into an adaptive rubric for the next revision.",
   "suggestedPrompts": [
-    "帮我看看这段深度思考对不对",
-    "这个回答很难用，帮我生成重拍单"
+    "检查这段推理，把有证据的错误转成个性化 Rubric",
+    "对照最新要求生成重拍单，保留已确认的内容"
   ],
   "category": "Productivity",
   "keywords": ["ai-reasoning", "prompt-qa", "retake-note", "review"],

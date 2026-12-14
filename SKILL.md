@@ -1,10 +1,10 @@
 ---
 name: second-take
-description: "Review an existing AI answer or prompt and produce a retake note to paste back. 用于已有回答很难用、漏了要点、字数不符、AI 味太重、版本退步、分享链接复核、提示词或 rubric 质检。可选审阅用户提供的深度思考或推理摘要。只在已有产物需要诊断时触发，不用于从零创作、纯信息查询或闲聊。"
+description: "Diagnose visible reasoning errors and build an adaptive rubric for an existing AI answer or prompt. 生成可粘回原对话的重拍单（retake note）。 用于已有回答很难用、漏了要点、字数不符、AI 味太重、版本退步、分享链接复核、提示词或 rubric 质检。可选审阅用户提供的深度思考或推理摘要。只在已有产物需要诊断时触发，不用于从零创作、纯信息查询或闲聊。"
 license: MIT
 compatibility: "Markdown review by default. Only explicit DeepSeek share retrieval requires Python 3 and network access. Installation may use the network."
 metadata:
-  version: "1.7.6"
+  version: "1.7.7"
   author: flashfrogluo
   spec: agentskills.io
 ---

@@ -92,6 +92,14 @@ class TriggerCoverageTests(unittest.TestCase):
                 for marker in markers:
                     self.assertIn(marker, text)
 
+    def test_plugin_review_descriptions(self):
+        import json
+        for name in ("claude", "codex", "cursor", "antigravity"):
+            file = "marketplace.json" if name == "claude" else "plugin.json"
+            meta = json.loads((ROOT / f".{name}-plugin" / file).read_text(encoding="utf-8"))
+            for entry in [meta, *meta.get("plugins", [])]:
+                self.assertIn("rubric", entry["description"].lower(), name)
+
     def test_description_stays_compact(self):
         # 路由入口越长越容易漂移；超出预算时先想清楚要加什么
         self.assertLessEqual(len(self.desc), 700, f'description 已 {len(self.desc)} 字符，超出 700 预算')

@@ -1,19 +1,19 @@
 {
   "name": "second-take",
-  "description": "针对现有 AI 产物生成重拍单，列明要修正的问题、要保留的内容和验收条件。",
+  "description": "诊断可见推理中的偏差，将已知缺陷和任务要求转化为个性化 Rubric，生成可粘回原对话的重拍单。",
   "owner": {
     "name": "flashfrogluo",
     "url": "https://github.com/flashfrogluo"
   },
   "metadata": {
-    "version": "1.7.6"
+    "version": "1.7.7"
   },
   "plugins": [
     {
       "name": "second-take",
       "source": ".",
-      "description": "针对现有 AI 产物生成重拍单，列明要修正的问题、要保留的内容和验收条件。",
-      "version": "1.7.6",
+      "description": "诊断可见推理中的偏差，将已知缺陷和任务要求转化为个性化 Rubric，生成可粘回原对话的重拍单。",
+      "version": "1.7.7",
       "category": "productivity",
       "tags": ["ai-reasoning", "prompt-qa", "retake-note", "review", "quality-assurance"],
       "strict": false,
