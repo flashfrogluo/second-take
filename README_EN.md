@@ -11,6 +11,8 @@ Compare a draft, code change or generation prompt with the latest brief. Second 
 
 [中文](README.md) · [Walkthrough](https://flashfrogluo.github.io/second-take/index-en.html) · [Changelog](CHANGELOG.md)
 
+![Draft, retake note and verification](docs/assets/hero.svg)
+
 ## Try it
 
 Paste the [general prompt](prompts/abc-en.md) or [DeepSeek prompt](prompts/for-deepseek-en.md) into a review chat with your brief and current answer. Visible reasoning is optional. Remove sensitive information first.

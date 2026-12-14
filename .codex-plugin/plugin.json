@@ -1,7 +1,7 @@
 {
   "name": "second-take",
   "version": "1.7.5",
-  "description": "Diagnose where an AI answer's reasoning went wrong, then produce a self-contained retake note you paste back so the original AI answers better.",
+  "description": "Review an AI output against the current brief and write a retake note with changes, keep items and checks.",
   "author": {
     "name": "flashfrogluo",
     "url": "https://github.com/flashfrogluo"
@@ -14,8 +14,8 @@
   "hooks": {},
   "interface": {
     "displayName": "Second Take",
-    "shortDescription": "Review weak AI reasoning and hand back a retake note",
-    "longDescription": "When an AI answer disappoints, Second Take diagnoses the reasoning behind it — six check items, thirteen defect subclasses, four evaluation standards — and produces a retake note: a self-contained instruction packet you paste back into the original conversation so that AI answers better. It never rewrites the answer for you.",
+    "shortDescription": "Review an AI draft and plan targeted fixes",
+    "longDescription": "Compare a draft, code change or prompt with the latest requirements. Paste the retake note into the original chat and check the revision. Visible reasoning is optional. Share links are read only on explicit request when supported.",
     "developerName": "flashfrogluo",
     "category": "Productivity",
     "capabilities": ["Read"],
@@ -24,8 +24,7 @@
       "这个回答很难用，帮我生成重拍单"
     ],
     "websiteURL": "https://flashfrogluo.github.io/second-take/",
-    "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
-    "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "privacyPolicyURL": "https://github.com/flashfrogluo/second-take/blob/main/.github/SECURITY.md",
     "brandColor": "#0D9F6E",
     "screenshots": []
   }

@@ -22,11 +22,11 @@
   <text x="50" y="46" fill="#0f1720" font-size="25" font-weight="800" letter-spacing="0.5">Second Take · 再来一条</text>
   <!-- capability / outcome pill -->
   <rect x="636" y="22" width="274" height="40" rx="13" fill="#ffffff" stroke="#2bb6a8" stroke-width="1.2"/>
-  <text x="773" y="40" text-anchor="middle" fill="#7fe0d2" font-size="12.5" font-weight="700">诊断 + 重拍，产出更好的 AI 成果</text>
-  <text x="773" y="56" text-anchor="middle" fill="#5b8c86" font-size="9.5">Diagnose &amp; re-shoot — better AI output</text>
+  <text x="773" y="40" text-anchor="middle" fill="#7fe0d2" font-size="12.5" font-weight="700">核对要求，保留已确认的内容</text>
+  <text x="773" y="56" text-anchor="middle" fill="#5b8c86" font-size="9.5">Review, revise and verify</text>
 
-  <text x="50" y="72" fill="#1f2b38" font-size="14">主攻 AI 的思考过程，从而优化最终产出</text>
-  <text x="50" y="91" fill="#5b6b7c" font-size="11.5">Fix the thinking process to optimize the result</text>
+  <text x="50" y="72" fill="#1f2b38" font-size="14">指出偏差，写清改动范围与验收条件</text>
+  <text x="50" y="91" fill="#5b6b7c" font-size="11.5">Define what to fix, keep and check</text>
   <line x1="50" y1="104" x2="910" y2="104" stroke="#0f1720" stroke-opacity="0.10" stroke-width="1"/>
 
   <!-- ===== main flow (bilingual) ===== -->
@@ -39,8 +39,8 @@
     <text x="72" y="38" fill="#0f1720" font-size="15" font-weight="700">待改善的 AI 成果</text>
     <text x="72" y="57" fill="#5b6b7c" font-size="11">Your AI's output to improve</text>
     <line x1="18" y1="74" x2="232" y2="74" stroke="#64748b" stroke-opacity="0.25" stroke-width="1"/>
-    <text x="20" y="104" fill="#33414f" font-size="12.5">AI 深度思考过程 + 当前回答</text>
-    <text x="20" y="123" fill="#5b6b7c" font-size="10.5">AI thinking + its current reply</text>
+    <text x="20" y="104" fill="#33414f" font-size="12.5">最新要求 + 当前回答</text>
+    <text x="20" y="123" fill="#5b6b7c" font-size="10.5">Current brief + draft</text>
     <text x="20" y="150" fill="#33414f" font-size="12.5">没达到预期，交来一起诊断</text>
     <text x="20" y="169" fill="#5b6b7c" font-size="10.5">Below par? Bring it in to diagnose</text>
   </g>
@@ -78,13 +78,13 @@
     <rect x="0" y="14" width="4" height="168" rx="2" fill="#7c5cbf"/>
     <circle cx="42" cy="42" r="17" fill="#7c5cbf"/>
     <text x="42" y="48" text-anchor="middle" fill="#06201d" font-size="16" font-weight="800">3</text>
-    <text x="72" y="38" fill="#0f1720" font-size="15" font-weight="700">更好的 AI 产出</text>
-    <text x="72" y="57" fill="#5b6b7c" font-size="11">Better AI output</text>
+    <text x="72" y="38" fill="#0f1720" font-size="15" font-weight="700">修订后复核</text>
+    <text x="72" y="57" fill="#5b6b7c" font-size="11">Check the revision</text>
     <line x1="18" y1="74" x2="232" y2="74" stroke="#2bb6a8" stroke-opacity="0.25" stroke-width="1"/>
-    <text x="20" y="104" fill="#33414f" font-size="12.5">更可靠、更贴合你的需求</text>
-    <text x="20" y="123" fill="#5b6b7c" font-size="10.5">More reliable, fits your needs</text>
-    <text x="20" y="150" fill="#33414f" font-size="12.5">真正能用，而非堆满术语</text>
-    <text x="20" y="169" fill="#5b6b7c" font-size="10.5">Usable, not jargon-stuffed</text>
+    <text x="20" y="104" fill="#33414f" font-size="12.5">指定问题是否修复？</text>
+    <text x="20" y="123" fill="#5b6b7c" font-size="10.5">Was the issue fixed?</text>
+    <text x="20" y="150" fill="#33414f" font-size="12.5">已确认的内容还在吗？</text>
+    <text x="20" y="169" fill="#5b6b7c" font-size="10.5">Was approved work preserved?</text>
   </g>
 
   <!-- ===== five modes (abbreviated, smaller) ===== -->

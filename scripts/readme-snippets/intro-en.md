@@ -1,39 +1,22 @@
-## What Second Take does
+Compare a draft, code change or generation prompt with the latest brief. Second Take writes a **retake note** for the original conversation, specifying what to change, what to keep and how to check the result.
 
-You got a disappointing result from any AI — **DeepSeek, ChatGPT, Doubao, Gemini, Jimeng, Midjourney…** — and the result can be **text, image, video, prompt, code… anything at all**. Send it the requirement or a share link to the conversation. It then does two things: it reads that reasoning (or, for generative models, the prompt), judges what went wrong, and **produces a retake note you can copy straight back into that AI** — paste it at the end of the original conversation and the other AI gives you a better final answer directly.
+[中文](README.md) · [Walkthrough](https://flashfrogluo.github.io/second-take/index-en.html) · [Changelog](CHANGELOG.md)
 
-```bash
-npx skills add flashfrogluo/second-take
+![Draft, retake note and verification](docs/assets/hero.svg)
+
+## Try it
+
+Paste the [general prompt](prompts/abc-en.md) or [DeepSeek prompt](prompts/for-deepseek-en.md) into a review chat with your brief and current answer. Visible reasoning is optional. Remove sensitive information first.
+
+**Example**　You asked for five shots, then cut the list to three. The count is now right, but shot three lost the logo. Shots one and two are approved. The logo file is missing.
+
+**Paste this retake note into the original chat**
+
+```text
+Keep the three-shot plan. The earlier five-shot brief has been superseded.
+Keep shots one and two verbatim. Preserve the action and duration of shot three and end it with a logo hold.
+Mark the asset as pending if the file is missing. Do not invent a brand or claim the composite is finished.
+Return only the revised shot list. Check the count, the first two shots and the final beat.
 ```
 
-> ⭐ **If this skill is useful to you, please hit Star** — it lands in your Stars list so you can find it again; hit **Watch** to subscribe to releases and discussions.<br>
-> Installs are counted via `npx skills add` CLI telemetry (opt out with `DISABLE_TELEMETRY=1`). Each install is recorded once — one install from you is the most direct feedback.
-
-**Why "Second Take":** the word *take* has two meanings — in film it means "one shot" (let's do another take), and it also means "an opinion or interpretation" (my take on this). The name captures both things we do: **offer a second opinion, then let the original AI reshoot once.**
-
-📖 **Handbook** (the full walkthrough of all five modes): [https://flashfrogluo.github.io/second-take/](https://flashfrogluo.github.io/second-take/)
-
-For DeepSeek, use [`prompts/for-deepseek-en.md`](prompts/for-deepseek-en.md) — tuned for its thinking mode; for other platforms use [`prompts/abc-en.md`](prompts/abc-en.md). Chinese readers: `prompts/for-deepseek.md` and `prompts/abc.md`.
-
----
-
-## Try it in 30 seconds (no install)
-
-Copy [`prompts/for-deepseek-en.md`](prompts/for-deepseek-en.md) in full and send it as the first message of a new chat, then paste the result you are unhappy with together with the thinking process behind it.
-
-Want the full version (11 reference documents + a 43-item self-check rubric + five modes)? Install it:
-
-```bash
-npx skills add flashfrogluo/second-take
-```
-
-> ⭐ **If it helped, hit Star** — it lands in your Stars list so you can find it again; hit **Watch** to follow updates. Right now that is the only signal telling me someone is using it.
-
----
-
-## Workflow diagram: five modes, one pipeline
-
-![Second Take five-mode workflow: input → classify & diagnose → reshoot → paste back to the original AI → the original AI runs it → your call; if not satisfied, pick-up / final cut loop back; if satisfied, output, with color grading / packaging optional](docs/assets/workflow-en.svg)
-
-> This is the **English version**; the Chinese version is at [`docs/assets/workflow-zh.svg`](docs/assets/workflow-zh.svg).
-> The sources (SVG / Mermaid) and the design spec live in the development workspace and are not published with this repository.
+This checks a shot list. Confirming the logo in the rendered video requires the footage. In a new chat, supply the original table and any necessary assets again.

@@ -1,40 +1,22 @@
-## 它解决什么问题
+按最新有效要求检查现有答案、代码或生成提示词。指出可以核实的偏差，写一份粘回原对话的**重拍单**，告诉原 AI 哪些内容要改、哪些要保留、改完怎样验收。
 
-AI 给的答案不满意时，多数人只能反复说“再改改”。说不清哪里不对，改出来往往更差：要么没改到点子上，要么把原本对的地方也一起改了。
+[English](README_EN.md) · [使用示例](https://flashfrogluo.github.io/second-take/) · [更新记录](CHANGELOG.md)
 
-Second Take 只做一件事——把那句“不对”拆开，说清楚是哪一步错了、错在什么性质上，然后写成一段可以整段复制、粘回原对话的指令，让那个 AI 重出一版。
+[![Second Take 主视觉：待审产物 → 重拍单 → 修订后复核](docs/assets/hero.svg)](https://github.com/flashfrogluo/second-take)
 
-它不替你把答案写出来。你的上下文、历史、要保留的东西都在原对话里，结果应该在那边拿到；它管的只是“怎么让对方改对”。
+## 先试一次
 
-📖 **上手手册**（含五种模式的完整走法）：[https://flashfrogluo.github.io/second-take/](https://flashfrogluo.github.io/second-take/)
+将[通用提示词](prompts/abc.md)或 [DeepSeek 版](prompts/for-deepseek.md)复制到审阅对话，附上任务和当前答案。可见的推理说明是可选材料。请先移除敏感信息。
 
-若在 DeepSeek 上用，可直接取用 [`prompts/for-deepseek.md`](prompts/for-deepseek.md)——为它的思考模式调过；其他平台用 [`prompts/abc.md`](prompts/abc.md)。英文读者用对应的 `prompts/for-deepseek-en.md` 与 `prompts/abc-en.md`。
+**示例**　第一版要求五个镜头，后来改为三个。现在镜头数正确，但第三镜丢了品牌标志。第一、二镜已确认，标志文件尚未提供。
 
----
+**粘回原对话的重拍单**
 
-## 30 秒试一下（不用安装）
-
-把 [`prompts/for-deepseek.md`](prompts/for-deepseek.md) 整段复制，作为新对话的第一条消息发出去，然后把你不满意的结果和它背后的思考过程贴给它。
-
-想要完整版（11 份参考文档 + 43 条自查 rubric + 五种模式）再安装：
-
-```bash
-npx skills add flashfrogluo/second-take
+```text
+任务：保留三个镜头，只修正第三镜的结尾。旧版五镜要求已失效。
+第一、二镜逐字保留，第三镜沿用原有动作和时长，在结尾标出品牌标志定格。
+缺少标志文件时标为「素材待补」，不要虚构品牌或声称已完成合成。
+只输出修订后的三镜分镜表。交付前核对镜头数、前两镜原文及第三镜末尾。
 ```
 
-> **搜索时写连字符 `second-take`。** skills.sh 的检索分两种：写 `second-take` 走精确匹配，能直接找到；写成带空格的 `second take` 会切到语义检索，返回的全是按安装量排序的热门 skill，本工具排在几十名开外——**搜不到不是它没收录，是写法的问题**。
-
-支持 Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot、Windsurf、Cline、Zed、Goose、OpenCode 等几十种 agent。
-
-上面没列到的运行时也能用。本 skill 就是一份 Markdown，只要对方读 `SKILL.md` 就行。WorkBuddy 和 DeepSeek Harness 就属于这种：它们不走 skills CLI，而是各自读自己的 skills 目录，路径见下表。
-
-> ⭐ **如果它帮到你了，点一下右上角的 Star** —— 会进入你账号的 Stars 列表，方便随时找回；点 **Watch** 可订阅更新。这是目前唯一能让我知道“有人在用”的信号。
-
----
-
-## 流程图：五种模式一条工作流
-
-![Second Take 五模式流程图：输入 → 分类诊断 → 重拍 → 贴回原 AI → 原 AI 执行 → 用户判断，不满意走补拍 / 定剪再回流；满意则输出，可选调色 / 包装](docs/assets/workflow-zh.svg)
-
-> 上方是**中文版**；英文版见 [`docs/assets/workflow-en.svg`](docs/assets/workflow-en.svg)。
-> 源文件（SVG / Mermaid）与设计规范在开发工作区，不随本仓库发布。
+这里演示的是分镜表修订。确认成片中的标志是否出现，需要检查实际画面。换到新对话时，请带上原表和所需素材。重拍单不会自动迁移附件或历史记录。

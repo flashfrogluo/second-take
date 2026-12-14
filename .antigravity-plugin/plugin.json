@@ -2,7 +2,7 @@
   "name": "second-take",
   "displayName": "Second Take",
   "version": "1.7.5",
-  "description": "Review weak AI reasoning and hand back a retake note",
+  "description": "Review an AI output against the current brief and write a retake note with changes, keep items and checks.",
   "suggestedPrompts": [
     "帮我看看这段深度思考对不对",
     "这个回答很难用，帮我生成重拍单"

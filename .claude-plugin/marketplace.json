@@ -1,6 +1,6 @@
 {
   "name": "second-take",
-  "description": "AI 深度思考质检与重拍单生成 —— 把一段不满意的思考，重拍成更好的答案。",
+  "description": "针对现有 AI 产物生成重拍单，列明要修正的问题、要保留的内容和验收条件。",
   "owner": {
     "name": "flashfrogluo",
     "url": "https://github.com/flashfrogluo"
@@ -12,7 +12,7 @@
     {
       "name": "second-take",
       "source": ".",
-      "description": "诊断 AI 输出背后的推理错在哪，产出一段可粘回原对话的重拍单（retake note），让原来的 AI 直接给出更好的答案。",
+      "description": "针对现有 AI 产物生成重拍单，列明要修正的问题、要保留的内容和验收条件。",
       "version": "1.7.5",
       "category": "productivity",
       "tags": ["ai-reasoning", "prompt-qa", "retake-note", "review", "quality-assurance"],

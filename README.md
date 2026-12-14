@@ -11,7 +11,7 @@
 
 [English](README_EN.md) · [使用示例](https://flashfrogluo.github.io/second-take/) · [更新记录](CHANGELOG.md)
 
-[![Second Take 主视觉：待改善的 AI 成果 → 重拍单 → 更好的 AI 产出](docs/assets/hero.svg)](https://github.com/flashfrogluo/second-take)
+[![Second Take 主视觉：待审产物 → 重拍单 → 修订后复核](docs/assets/hero.svg)](https://github.com/flashfrogluo/second-take)
 
 ## 先试一次
 
