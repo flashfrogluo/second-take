@@ -105,7 +105,7 @@ mark pass, defect, insufficient evidence or not applicable.
 
 ### 2. Retake note
 
-Default to a compact note with the current task, precise corrections, approved content and two checks covering the fix and preservation. Include a relevant domain check for a hard domain constraint. For a detailed review, use the full template below. Skip additional rubric generation when the user requests brevity, the brief is minimal, all defects are already enumerated in a stable draft, or the target cannot produce observable checks.
+Default to a compact note with the current task, precise corrections, approved content and two checks naming the exact changes and preserved items and where to verify them. Include a relevant domain check for a hard domain constraint. For a detailed review, use the full template below. Skip additional rubric generation when the user requests brevity, the brief is minimal, all defects are already enumerated in a stable draft, or the target cannot produce observable checks.
 
 When a visible argument is available, identify the premise, the disputed inference and the evidence. Example: dropping shot five does not cancel a logo requirement. Ask whether the final shot still specifies the logo hold. If the client later requests an unbranded cut, retire that check.
 
@@ -141,7 +141,7 @@ Before drafting, add criteria grounded in the active brief, explicit approvals a
 Merge both sets of checks. Never replace or relax the known defect checks. For a simple edit, check the fix and preservation directly without padding the list.
 
 [Draft self-check]
-Verify each item against the revision. Missing evidence means unknown, never pass. Correct failures within scope and recheck preserved work. Return the requested artifact without the internal checklist.
+Use only as many checks as needed. Cover active requirements and confirmed defects. Merge duplicates. Rewrite any criterion that passes a counterexample violating its requirement. Mark superseded requirements not applicable. Recheck missing citations before judging the work. Verify each item against the revision at a specific location. Missing evidence means unknown, never pass. Correct failures within scope and recheck preserved work. Return the requested artifact without the internal checklist.
 
 Answer in the language and format requested by the user.
 

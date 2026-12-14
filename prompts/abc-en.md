@@ -65,7 +65,7 @@ Before drafting, add criteria grounded in the active brief, explicit approvals a
 Merge both sets of checks. Never replace or relax the known defect checks. For a simple edit, check the fix and preservation directly without padding the list.
 
 [Draft self-check]
-Verify each item against the revision. Missing evidence means unknown, never pass. Correct failures within scope and recheck preserved work. Return the requested artifact without the internal checklist.
+Use only as many checks as needed. Cover active requirements and confirmed defects. Merge duplicates. Rewrite any criterion that passes a counterexample violating its requirement. Mark superseded requirements not applicable. Recheck missing citations before judging the work. Verify each item against the revision at a specific location. Missing evidence means unknown, never pass. Correct failures within scope and recheck preserved work. Return the requested artifact without the internal checklist.
 
 [Output requirements]
 Output the requested deliverable without task-planning commentary. Preserve requested tables, lists, JSON, code and wording; do not globally ban ordinary words. Template formatting applies only when compatible with the user’s format.

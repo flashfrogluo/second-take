@@ -111,5 +111,24 @@ class TriggerCoverageTests(unittest.TestCase):
         self.assertEqual(hit, [], f'description 里出现了会过期的平台名：{hit}')
 
 
+
+class RubricConsistencyTests(unittest.TestCase):
+    def test_reference_templates(self):
+        for name in ('标注范例', '自生成rubric元指令', '硬约束详解'):
+            with self.subTest(name=name):
+                body = (ROOT / 'references' / (name + '.md')).read_text(encoding='utf-8')
+                self.assertNotRegex(body, r'(8[-–]12|3[-–]6) 条|不写依据即视为「否」')
+                self.assertIn('无法判断', body)
+                self.assertIn('不适用', body)
+
+    def test_counterexample_check(self):
+        for path in [ROOT / 'SKILL.md', ROOT / 'SKILL.en.md',
+                     *sorted((ROOT / 'prompts').glob('*.md'))]:
+            with self.subTest(path=path.name):
+                english = path.name.endswith(('-en.md', '.en.md'))
+                marker = 'passes a counterexample' if english else '反例，若仍能通过'
+                self.assertIn(marker, path.read_text(encoding='utf-8'))
+
+
 if __name__ == '__main__':
     unittest.main()
