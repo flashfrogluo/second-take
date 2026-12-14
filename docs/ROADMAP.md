@@ -1,6 +1,6 @@
 # 路线图 · Roadmap
 
-> 最后更新：2026-10-18｜当前版本：v1.7.3
+> 主分支计划。已发布版本以 [Releases](https://github.com/flashfrogluo/second-take/releases) 为准。
 
 ## 已完成（近期）
 

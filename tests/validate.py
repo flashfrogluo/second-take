@@ -36,28 +36,38 @@ def _has_bullets(text):
     return bool(re.search(r'(?m)^\s*([-*]|\d+\.)\s', text))
 
 
-def check_retake_note(text):
+def check_retake_note(text, original=None):
     """Return {diagnosis, instruction, constraint, problems[]} for a note."""
     problems = []
 
+    text = text.replace("\r\n", "\n")
+    fence = re.compile(r"(?m)^```[^\n]*\n(.*?)^```[ \t]*$", re.S)
+    blocks = fence.findall(text)
+    outside = fence.sub("\n", text)
     # 1) 诊断条目 — a diagnosis heading, or a bulleted list using diagnosis words.
-    has_diag_heading = bool(re.search(r'诊断|问题定位|缺陷清单|错误清单', text))
-    diag_hits = sum(1 for h in DIAGNOSIS_HINTS if h in text)
-    diagnosis_ok = has_diag_heading or (_has_bullets(text) and diag_hits >= 2)
+    has_diag_heading = bool(re.search(r'诊断|问题定位|缺陷清单|错误清单|\bdiagnosis\b', outside, re.I))
+    diag_hits = sum(1 for h in DIAGNOSIS_HINTS if h in outside)
+    diagnosis_ok = has_diag_heading or (_has_bullets(outside) and diag_hits >= 2)
     if not diagnosis_ok:
         problems.append("缺少诊断条目（诊断/问题清单，或带要点的诊断列表）")
 
     # Only a complete nonempty fenced payload is accepted by this checker.
     # Plain prose notes may be valid, but are outside this structural contract.
-    blocks = re.findall(r"(?m)^```[^\n]*\n(.*?)^```[ \t]*$", text, re.S)
-    payload = max(blocks, key=len, default="").strip()
-    lines = [line.strip() for line in payload.splitlines() if line.strip()]
-    instruction_ok = len(lines) >= 3 and len(payload) >= 40
+    # One copyable block must carry both the instruction and constraints.
+    payload = blocks[0].strip() if len(blocks) == 1 else ""
+    lines = [line for line in payload.splitlines() if line.strip()]
+    instruction_ok = len(lines) >= 3 and len(re.findall(r"(?m)^```", text)) == 2
     if not instruction_ok:
-        problems.append("缺少完整、非空的可复制指令代码块（本检查器只支持围栏格式）")
+        problems.append("需要唯一、闭合且至少含三行非空内容的指令代码块")
+    if original is not None and (not original.strip() or original.replace("\r\n", "\n") not in payload):
+        problems.append("原始用户指令未完整保留在可复制指令中")
+        instruction_ok = False
 
-    # Constraints must be inside the instruction, not merely in the diagnosis.
     constr_hits = sum(1 for h in CONSTRAINT_HINTS if h in payload)
+    english = (r"\b(?:keep|preserve|retain)\b", r"\b(?:must|shall)\b",
+               r"\b(?:do not|don't|never|avoid)\b", r"\bonly\b",
+               r"\b(?:unchanged|without)\b")
+    constr_hits += sum(bool(re.search(pattern, payload, re.I)) for pattern in english)
     constraint_ok = constr_hits >= 2
     if not constraint_ok:
         problems.append("可复制指令内部缺少约束；关键词检查不证明约束正确")
@@ -131,13 +141,17 @@ def run_self_tests():
         with open(sp, encoding="utf-8") as f:
             data = json.load(f)
         note = data.get("expected_retake_note", "")
-        res = check_retake_note(note)
         up = data.get("input", {}).get("用户指令", "")
-        blocks = re.findall(r"(?m)^```[^\n]*\n(.*?)^```[ \t]*$", note, re.S)
-        if not up or not any(up in block for block in blocks):
-            res["problems"].append("原始用户指令未完整保留在可复制指令中")
+        res = check_retake_note(note, original=up)
         if res["problems"]:
             problems.append(f"{os.path.basename(sp)} 的 expected_retake_note 未通过：{res['problems']}")
+    for task, body in (
+        ("仅把数量改为3", "诊断：数量错。\n```\n仅把数量改为3\n保持编号不变\n只输出JSON\n```"),
+        ("Change only qty to 3.", 'Diagnosis: Wrong qty.\n```text\nChange only qty to 3.\nKeep id as the string "007".\nReturn only JSON. Do not add keys.\n```'),
+    ):
+        problems.extend(check_retake_note(body, original=task)["problems"])
+        if not check_retake_note(body, original="MISSING")["problems"]:
+            problems.append("未能拒绝缺失原指令的样例")
     return problems
 
 
@@ -152,6 +166,8 @@ def run_negative_tests():
         ("未闭合围栏", "诊断：缺少内容。\n```\n任务：请修复正文。\n必须修改问题。\n不要扩大范围。"),
         ("约束只在诊断", "诊断：必须修改，不要扩写。\n```\n任务：写一篇有关公园的短文。\n内容：介绍园内景色与游览感受。\n输出：一段连贯的文字描述。\n```"),
     )
+    split = "诊断：数量错。\n```\n仅把数量改为3\n```\n```\n任务：整理访谈并按工作场景编写员工手册。\n必须保留原文人名。\n不要加入未提及的制度。\n```"
+    cases += (("跨代码块拼接", split),)
     for label, bad in cases:
         res = check_retake_note(bad)
         if not res["problems"]:

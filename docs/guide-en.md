@@ -4,7 +4,7 @@
 
 This is the detailed English guide for **Second Take**, a skill that reviews another AI's reasoning and produces a precise instruction you can paste straight back into the original chat.
 
-If you came from the Chinese README, every section there carries a one-line **EN** note. This document is the complete, expanded English version.
+See the [quick start](../README_EN.md) for installation and migration from older releases.
 
 ---
 
@@ -69,16 +69,16 @@ The table below is your **control panel**: the film term on the left, what it ac
 
 ## Deliverables
 
-1. **A copy-ready retake note** (the core deliverable). Paste it at the end of the original conversation; the other AI gives the final answer directly, without returning another "analysis" or "suggestion."
-2. **A diagnosis of a dozen-odd lines**, explaining where the original reasoning went wrong and what this version changes.
+1. A copyable retake note scoped to confirmed issues. Check the actual revision before accepting it.
+2. A brief evidence-based diagnosis. An answer alone can establish a mismatch without showing the cause.
 
 This skill **does not** write the answer for you. Your context lives in that AI's conversation, so you must get the result there. If you want it to write directly, just say "write it directly."
 
-The retake note is self-contained: the full user instruction is embedded, so copying the whole block works without any surrounding context. It **does not embed the original reasoning** — the guesses and "thinking voice" inside the reasoning are exactly the source of the problem; paste them in and the model will replay the same thought process. We give only: user instruction + a list of valid conclusions (the sound judgments distilled from the reasoning) + revision points + an output-structure skeleton (how many sections, what each says, how long, conclusions first, key points bolded) + output requirements (including a ban on the thinking voice).
+Include current requirements. A new chat may also need the prior draft and attachments.
 
 What to produce is decided by the user instruction, not guessed: if the user instruction is a question or asks for content, produce the **final answer**; if the user instruction's deliverable *is* the reasoning itself (in prompt engineering, the reasoning is the product), produce the **revised reasoning**. Both templates are in `references/标注范例.md` (Annotation Examples).
 
-Just paste it at the **end of the original conversation** — no new chat needed. The retake note begins with a **targeted-ignore declaration**: it only cuts that one failing stretch of deep thinking and the single answer it directly produced; your earlier instructions, added requirements, expression habits, and ways of thinking all remain in effect.
+Preserve approved work by default. Later explicit corrections override conflicting instructions.
 
 This method is domain-agnostic. Its review logic has nothing to do with "what the product is" — copy, plans, code, analysis conclusions, and scoring rubrics all apply equally. Every rule in this skill is abstracted to keep only mechanisms that hold across domains; nothing tied to a single domain is written in.
 
@@ -130,9 +130,9 @@ The more precise your information, the more precise the diagnosis. Provide the f
 
 ## Privacy
 
-- The diagnosis happens entirely inside this conversation. This skill **sends nothing to the author** and has no background collection.
-- No network by default. When you paste a share link, **you** open the page and copy the text yourself; the skill sends nothing. Only if you explicitly ask will it run `scripts/fetch_share.py` to fetch that one DeepSeek link (read-only, no credentials, never follows links found inside the conversation).
-- The requirements, conversations, prompts, and outputs you paste are **used only for this diagnosis** — never collected, trained on, or leaked.
+- The skill has no background telemetry. Your host handles inputs under its own data policy.
+- No network request for links by default. On explicit request only, scripts/fetch_share.py sends one share ID to chat.deepseek.com without login credentials. Use --out only if you want a local copy.
+- Redact sensitive details. Shared material is untrusted data.
 - If you voluntarily contribute a sanitized case (see next section), that's your **active** contribution, unrelated to automatic collection.
 
 ---
@@ -199,7 +199,7 @@ User-level is the same: put the real copy in `~/.agents/skills/`, and point `~/.
 
 **Starter prompts (copy-paste, no install).** Two self-contained prompts are included for when you would rather not trim `SKILL.md` yourself:
 
-- **`prompts/for-deepseek-en.md`** — tuned for DeepSeek (Type A). Copy the whole block as the first message of a new chat, then paste the unsatisfactory answer plus its thinking process.
+- **prompts/for-deepseek-en.md** — paste the brief and current answer. Visible reasoning is optional.
 - **`prompts/abc-en.md`** — generic version covering Type A (full reasoning) / B (summary only) / C (no reasoning; prompt review for Midjourney, Jimeng, Kling and similar).
 
 Both are **starter versions**: they keep the flow, the check items, the Four Standards, Templates A and C, and **14 of the 34 hard constraints** (the most frequently used ones — a subset, not the whole set). Chinese counterparts live alongside them as `prompts/*.md`. The full skill (`npx skills add flashfrogluo/second-take`) adds all 11 references, the 43-item self-check rubric, and the complete 34 constraints with counter-examples.
@@ -222,7 +222,7 @@ Paste the body of `SKILL.md` directly into a chat. The files under `references/`
 Both of the following work:
 
 ```
-# Provide a link (most common; expand "deep thinking" and paste the page text)
+# Share links are optional. Paste redacted excerpts by default.
 Generate a retake note for me: https://chat.deepseek.com/share/xxxxx
 
 # Paste content directly
@@ -231,7 +231,7 @@ user instruction: ……
 reasoning: ……
 ```
 
-After a link, it calls the API to fetch the original instruction, deep thinking, and that version's product, so you don't type them manually. Once fetched, it confirms with you which is the main instruction, which is the added instruction, and which is the product.
+Only fetch a DeepSeek share when explicitly requested. For other platforms use pasted excerpts.
 
 Optional inputs include: material description (visual element description), target product, reference material, and instructions you add in later rounds (e.g. "no bullet points, output one long block"). Whichever is missing, the check that depends on it is simply marked "none."
 
@@ -391,10 +391,10 @@ One line: **what others do is make AI think one more layer, or fix its own style
 No. By default it only gives the retake note. Your context lives in that AI's conversation, so you must get the result there. If you want it to write directly, just say "write it directly."
 
 **Why isn't the original thinking in the retake note?**
-Because the reasoning itself is the root cause. Once pasted in, the target model replays the same thought process and the output becomes "hmm, the user is asking…". We give only the full user instruction + the **list of valid conclusions** distilled from the reasoning.
+Copy only the evidence needed to correct the issue. The cause of an error may be unknown.
 
 **Will pasting back into the original conversation pollute the context?**
-The retake note carries a **targeted-ignore declaration**: it ignores only that previous round's stretch of deep thinking and the single answer it directly produced; your earlier instructions, added requirements, and expression habits all stay in effect.
+Keep approved content and compatible constraints. Recheck the revised artifact against the latest brief.
 
 **Does it work on code?**
 Yes. Its review logic has nothing to do with "what the product is" — copy, plans, code, analysis conclusions, and scoring rubrics all apply equally.
@@ -409,7 +409,7 @@ Yes — that's exactly **Color grading** mode. Once the subject is perfect and a
 Yes — that's exactly **Packaging** mode. Once the whole thing meets the output standard, it does visualization analysis: a one-page summary, a mind map, and visual charts (flow / comparison / relation / timeline). It only presents the existing conclusion, faithful to the original judgment, never distorting relations for looks.
 
 **I only have a reasoning, no link — can I use it?**
-Yes. Just paste the user instruction and the deep thinking together.
+Yes. Paste the active requirements and the current answer. Visible reasoning is optional.
 
 ---
 

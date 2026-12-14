@@ -62,6 +62,24 @@ class TriggerCoverageTests(unittest.TestCase):
                    if not any(o.lower() in self.lower for o in opt)]
         self.assertEqual(missing, [], '以下排除项已从 description 消失（会误触发）：\n  ' + '\n  '.join(missing))
 
+    def test_public_entry_points(self):
+        for lang in ("", "-en"):
+            for name in ("abc", "for-deepseek"):
+                text = (ROOT / f"prompts/{name}{lang}.md").read_text(encoding="utf-8")
+                with self.subTest(name=name, lang=lang):
+                    self.assertIn("Visible reasoning is optional" if lang else "可见推理可选", text)
+                    self.assertIn("approved content" if lang else "保留合格内容", text)
+                    self.assertNotIn("are to be ignored" if lang else "不得沿用其结构", text)
+        for name in ("README.md", "README_EN.md", ".github/SECURITY.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("chat.deepseek.com", text)
+            self.assertIn("scripts/fetch_share.py", text)
+            self.assertNotIn("After a link, it calls the API", text)
+        for name in ("README.md", "README_EN.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("1.7.4", text)
+            self.assertIn("--from-local", text)
+
     def test_description_stays_compact(self):
         # 路由入口越长越容易漂移；超出预算时先想清楚要加什么
         self.assertLessEqual(len(self.desc), 700, f'description 已 {len(self.desc)} 字符，超出 700 预算')

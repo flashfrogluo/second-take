@@ -31,6 +31,37 @@ class PackagingTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
 
+    def test_new_release_paths_fail_before_copy(self):
+        with (self.src / "scripts/public-files.txt").open("a") as out:
+            out.write("\nfuture-module.md\n")
+        with self.assertRaisesRegex(ValueError, "matching source"):
+            pkg.copy_public(self.src, self.dst, allow_legacy=True)
+        self.assertFalse(self.dst.exists())
+
+    def test_174_install_without_new_files(self):
+        p = self.src / "SKILL.md"
+        p.write_text(p.read_text().replace(f'version: "{VERSION}"', 'version: "1.7.4"'))
+        old = self.src / "scripts/public-files.txt"
+        missing = {"SKILL.en.md", "scripts/fetch_share.py"}
+        for name in missing:
+            (self.src / name).unlink()
+        old.write_text("\n".join(s for s in old.read_text().splitlines() if s not in missing))
+        pkg.copy_public(self.src, self.dst, allow_legacy=True)
+        self.assertTrue((self.dst / "SKILL.md").is_file())
+
+    def test_share_inputs_offline(self):
+        spec = importlib.util.spec_from_file_location("share", ROOT / "scripts/fetch_share.py")
+        share = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(share)
+        for msg in (None, [], [{}], [None], [{"fragments": [None]}]):
+            with self.subTest(msg=msg), self.assertRaises(SystemExit):
+                share.render({"data":{"biz_data":{"messages":msg}}})
+        self.assertEqual(share.parse_share_id("https://chat.deepseek.com/share/abc?x=1"), "abc")
+        with self.assertRaises(SystemExit):
+            share.parse_share_id("https://example.org/share/abc")
+        body = [{"fragments":[{"type":"RESPONSE","content":"hello"}]}]
+        self.assertIn("hello", share.render({"data":{"biz_data":{"messages":body}}}))
+
     def poison(self):
         for name in ['.env', 'corpus/raw.txt', 'cases/private.md', 'DEVLOG.md',
                      'metrics/latest.md', 'references/nested/private.log',
@@ -245,6 +276,7 @@ exit 22
         with self.assertRaises(ValueError): pkg.copy_public(self.src, self.dst)
         self.assertFalse((self.dst / 'SKILL.md').exists())
 
+    @unittest.skipUnless((ROOT / "scripts/check_repository.py").is_file(), "repository-only tool")
     def test_repository_check_rejects_unchanged_private_file(self):
         checkout = self.base / 'checkout'
         shutil.copytree(ROOT, checkout, ignore=shutil.ignore_patterns('.git', '__pycache__', 'DEVLOG.md', '*.zip'))
@@ -258,6 +290,7 @@ exit 22
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('DEVLOG.md', result.stderr)
 
+    @unittest.skipUnless((ROOT / "scripts/sync-local.sh").is_file(), "repository-only tool")
     def test_sync_preserves_private_files_and_stops_on_backup_failure(self):
         import tarfile
         archive = self.base / 'source.tar.gz'
@@ -298,6 +331,7 @@ exit 22
         with self.assertRaises(ValueError): pkg.public_paths(self.src, allow_legacy=True)
 
 
+    @unittest.skipUnless((ROOT / "scripts/patch_readme.py").is_file(), "repository-only tool")
     def test_readme_maintenance_never_exposes_download_badge(self):
         root = self.base / 'readme-maintenance'
         root.mkdir()
@@ -314,6 +348,7 @@ exit 22
         self.assertEqual(once, [(root / name).read_text(encoding='utf-8') for name in ('README.md', 'README_EN.md')])
 
 
+    @unittest.skipUnless((ROOT / "scripts/patch_readme.py").is_file(), "repository-only tool")
     def test_readme_download_badge_at_end_of_file(self):
         root = self.base / 'readme-eof'; root.mkdir()
         body = '[![Downloads](https://img.shields.io/github/downloads/flashfrogluo/second-take/total?style=flat)](https://github.com/flashfrogluo/second-take/releases)'

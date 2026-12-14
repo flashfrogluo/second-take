@@ -15,6 +15,8 @@ MANIFEST = Path(__file__).with_name('public-files.txt')
 # 文件 → 首次出现的版本。给更老的源码树打包时，这些文件本就不存在，跳过即可。
 # 新增公开文件时，在这里登记它的引入版本。
 INTRODUCED = {
+    'SKILL.en.md': (1, 7, 5),
+    'scripts/fetch_share.py': (1, 7, 5),
     'docs/assets/hero-dark.svg': (1, 7, 2),
     'docs/assets/hero-light.svg': (1, 7, 2),
     'docs/assets/social-card-en.png': (1, 7, 2),
@@ -104,6 +106,15 @@ def copy_public(source, destination, manifest=MANIFEST, allow_legacy=False):
     if source == destination or source in destination.parents or destination in source.parents:
         raise ValueError('Source and destination must be separate directories')
     names = public_paths(source, manifest, allow_legacy)
+    # Never adopt new paths from a downloaded manifest automatically.
+    # A newer release with additional files requires a reviewed installer.
+    declared = source / 'scripts/public-files.txt'
+    if allow_legacy and declared.is_file():
+        listed = {s.strip() for s in declared.read_text(encoding='utf-8').splitlines()
+                  if s.strip() and not s.strip().startswith('#')}
+        if listed != set(names):
+            raise ValueError('Package file list differs from this installer. '
+                             'Use the matching source checkout in a fresh directory.')
     if destination.exists() and not destination.is_dir():
         raise ValueError('Destination must be a directory')
     # Preflight every destination so a symlink cannot redirect an overwrite.
@@ -121,6 +132,9 @@ def copy_public(source, destination, manifest=MANIFEST, allow_legacy=False):
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source / name, target)
+    for name in names:
+        if (destination / name).read_bytes() != (source / name).read_bytes():
+            raise ValueError(f'Copy verification failed: {name}')
     removed = []
     for name in stale_names:
         path = destination / name

@@ -24,6 +24,8 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
+from http.client import HTTPException
 
 ENDPOINT = "https://chat.deepseek.com/api/v0/share/content"
 ALLOWED_HOST = "chat.deepseek.com"
@@ -46,10 +48,13 @@ ROLE_LABEL = {
 def parse_share_id(value: str) -> str:
     value = value.strip()
     if "://" in value:
-        host = value.split("/")[2].split(":")[0].lower()
-        if host != ALLOWED_HOST:
-            sys.exit(f"拒绝执行：只接受 {ALLOWED_HOST} 的分享链接，收到 {host}")
-        m = re.search(r"/share/([A-Za-z0-9_-]+)", value)
+        try:
+            parts = urlsplit(value)
+        except ValueError:
+            sys.exit("链接无效，请粘贴脱敏正文。")
+        if parts.scheme != "https" or parts.netloc.lower() != ALLOWED_HOST:
+            sys.exit("仅接受 chat.deepseek.com 的 HTTPS 分享链接。")
+        m = re.fullmatch(r"/share/([A-Za-z0-9_-]+)/?", parts.path)
         if not m:
             sys.exit("拒绝执行：链接里找不到 /share/<id>")
         return m.group(1)
@@ -58,23 +63,35 @@ def parse_share_id(value: str) -> str:
     return value
 
 
+MAX_BYTES = 4 * 1024 * 1024
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def fetch(share_id: str) -> dict:
     url = f"{ENDPOINT}?share_id={share_id}"
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+        opener = urllib.request.build_opener(NoRedirect())
+        with opener.open(req, timeout=TIMEOUT) as resp:
+            data = resp.read(MAX_BYTES + 1)
+            if len(data) > MAX_BYTES:
+                sys.exit("响应超过 4 MiB，请粘贴必要片段。")
+            return json.loads(data.decode("utf-8"))
     except urllib.error.HTTPError as exc:
         hint = {
             429: "被限流（429）。稍后再试，或请对方直接复制内容粘贴。",
             403: "拒绝访问（403）。链接可能已失效或非公开分享。",
             404: "找不到该分享（404）。链接可能已删除。",
-        }.get(exc.code, f"HTTP {exc.code}")
+        }.get(exc.code, f"HTTP {exc.code}，请粘贴必要片段。")
         sys.exit(f"抓取失败：{hint}")
     except urllib.error.URLError as exc:
         sys.exit(f"抓取失败：网络不可达（{exc.reason}）。请对方粘贴内容。")
-    except json.JSONDecodeError:
-        sys.exit("抓取失败：返回的不是 JSON。端点可能已变更，请对方粘贴内容。")
+    except (ValueError, RecursionError, HTTPException, OSError):
+        sys.exit("抓取失败：响应读取或解析失败，请对方粘贴内容。")
 
 
 def render(payload: dict) -> str:
@@ -83,6 +100,15 @@ def render(payload: dict) -> str:
     except (KeyError, TypeError):
         sys.exit("抓取失败：JSON 结构与预期不符。端点可能已变更，请对方粘贴内容。")
 
+    if not isinstance(messages, list) or not messages:
+        sys.exit("分享没有可用消息，请粘贴必要片段。")
+    try:
+        return format_messages(messages)
+    except (ValueError, TypeError, AttributeError):
+        sys.exit("分享消息格式异常，请粘贴必要片段。")
+
+
+def format_messages(messages):
     lines: list[str] = [WARNING, ""]
     for msg in sorted(messages, key=lambda m: m.get("message_id", 0)):
         parts = []
@@ -103,6 +129,8 @@ def render(payload: dict) -> str:
             lines.append(f"### {label}")
             lines.append(body)
             lines.append("")
+    if len(lines) == 2:
+        sys.exit("分享没有可用正文，请粘贴必要片段。")
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -115,7 +143,10 @@ def main() -> None:
 
     share_id = parse_share_id(args.share)
     payload = fetch(share_id)
-    text = json.dumps(payload, ensure_ascii=False, indent=2) if args.json else render(payload)
+    text = render(payload)
+    if args.json:
+        print(WARNING, file=sys.stderr)
+        text = json.dumps(payload, ensure_ascii=True, indent=2)
 
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:

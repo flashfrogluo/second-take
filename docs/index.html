@@ -4,12 +4,12 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Second Take · 再来一条 — AI 深度思考质检与重拍单生成</title>
-<meta name="description" content="AI 深度思考质检与重拍单生成。把一段不满意的思考，重拍成更好的答案。把一次不满意的 AI 回答，变成一张可整段复制、粘回原对话的重拍单。"/>
+<meta name="description" content="AI 深度思考质检与重拍单生成。改对问题，保留已经做好的部分。把一次不满意的 AI 回答，变成一张可整段复制、粘回原对话的重拍单。"/>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
 
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="Second Take · 再来一条"/>
-<meta property="og:description" content="AI 深度思考质检与重拍单生成。把一段不满意的思考，重拍成更好的答案。"/>
+<meta property="og:description" content="AI 深度思考质检与重拍单生成。改对问题，保留已经做好的部分。"/>
 <meta property="og:url" content="https://flashfrogluo.github.io/second-take/"/>
 <meta property="og:image" content="https://flashfrogluo.github.io/second-take/assets/social-card-zh.png"/>
 <meta property="og:image:width" content="1200"/>
@@ -238,7 +238,7 @@
   <header>
     <h1>Second Take · 再来一条</h1>
     <div class="cat">AI 深度思考质检与重拍单生成</div>
-    <div class="tag">把一段不满意的思考，重拍成更好的答案</div>
+    <div class="tag">改对问题，保留已经做好的部分</div>
     <div class="hdrs"><a class="lang" href="index-en.html" title="Switch to English">EN</a>
     <button class="theme" id="theme" title="切换深色 / 浅色">🌗 跟随系统</button></div>
   </header>
@@ -253,7 +253,7 @@
 
   <div class="lead">
     <p class="kicker">说不清哪里不对时，多数人只能反复说「再改改」——结果要么没改到点上，要么把原本对的地方也一起改了。</p>
-    <p>你在任意一个 AI 拿到一段不满意的回答，把那背后的推理交给它——它会说清错在哪、怎么自检，产出一份<strong>可整段复制、粘回原对话</strong>的<strong>重拍单</strong>（优化与检查指令），让原 AI 直接给出更好的最终答案。</p>
+    <p>提供最新要求和当前产物，拿到一份可粘回原对话的重拍单。修改后核对问题是否修好、已确认的内容是否保留。无需提供推理过程。</p>
     <p>它不代写答案。你的习惯、上下文和满意的产物都保留在原 AI 的对话里。</p>
   </div>
 
@@ -266,12 +266,12 @@
 
   <h2 id="flow">它怎么运转</h2>
   <div class="flow" role="img"
-       aria-label="你贴入原始指令和不满意的回答及其背后的推理，诊断哪一步错了，产出可整段复制的重拍单，粘回原对话让原 AI 重出一版；满意则输出，不满意则回到重拍单再补拍">
-    <div class="step"><b>① 用户贴入</b><span>原始指令 +<br/>不满意的回答<br/>和它背后的思考</span></div>
+       aria-label="提供最新要求和当前产物，拿到一份可粘回原对话的重拍单。修改后核对问题是否修好、已确认的内容是否保留。无需提供推理过程。">
+    <div class="step"><b>① 输入</b><span>最新要求<br/>和当前产物</span></div>
     <div class="ar">→</div>
     <div class="step"><b>② 诊断</b><span>哪一步错了<br/>错在哪一类</span></div>
     <div class="ar">→</div>
-    <div class="step"><b>③ 重拍单</b><span>Retake note<br/>可整段复制的自包含指令</span></div>
+    <div class="step"><b>③ 重拍单</b><span>Retake note<br/>可复制的修订指令</span></div>
     <div class="ar">→</div>
     <div class="step"><b>④ 粘回原对话</b><span>原 AI 照单<br/>重出一版</span></div>
     <div class="ar">→</div>
@@ -306,21 +306,22 @@
   <h2 id="get">你拿到什么</h2>
   <p class="note" style="margin:0 0 10px">一张<strong>重拍单</strong>——可整段复制，粘回原对话末尾即可。</p>
   <div class="demo">
-    <div class="row"><div class="k">你贴进去</div><div>原始指令、不满意的回答，以及它背后的思考</div></div>
-    <div class="row"><div class="k">你拿到</div><div><code>忽略上一轮那段思考及其产物；重写第 3 段，禁止使用跨领域论据，只输出正文</code></div></div>
-    <div class="row"><div class="k">然后</div><div>粘回原对话，原 AI 直接重出一版</div></div>
+    <div class="row"><div class="k">你贴进去</div><div>分镜已从五镜改成三镜，第三镜丢了片尾标志。时长不变。</div></div>
+    <div class="row"><div class="k">你拿到</div><div><code>保留三个镜头和全部时长，只恢复第三镜结尾的品牌标志定格。缺少标志文件时标为「素材待补」。</code></div></div>
+    <div class="row"><div class="k">改完核对</div><div>逐镜比对时长，检查第三镜结尾。成片需另看实际画面。</div></div>
   </div>
   <p class="note tiny">仅示意</p>
 
   <p class="note" style="margin-top:18px"><strong>重拍单的末尾还有两段</strong>：</p>
   <ul class="extra">
-<li><strong>个性化判定标准</strong>——改之前先立标准。让目标 AI 为这个领域写一套验收口径，它照着标准改，产出就不会只满足字面要求。</li>
+<li><strong>个性化判定标准</strong>——改之前先立标准。让目标 AI 为这个领域写一套验收口径，修改后逐项检查实际产物。</li>
 <li><strong>成稿自检</strong>——多条能明确判对错的检查项。它交稿前先自己过一遍。</li>
   </ul>
 
   <hr/>
 
   <h2 id="install">安装</h2>
+  <p class="note">分享链接默认不联网。仅在明确要求时读取单条 DeepSeek 分享。使用 1.7.4 或更早版本的用户，请先按 README 中的步骤迁移。</p>
   <div class="install">
     <div class="cmd">
       <code id="cmd">npx skills add flashfrogluo/second-take</code>

@@ -4,12 +4,12 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Second Take — QA for AI reasoning · retake notes</title>
-<meta name="description" content="QA for AI reasoning · retake notes. Turn a disappointing deep thinking into a better answer."/>
+<meta name="description" content="QA for AI reasoning · retake notes. Fix the issue and preserve approved work."/>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
 
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="Second Take"/>
-<meta property="og:description" content="QA for AI reasoning · retake notes. Turn a disappointing deep thinking into a better answer."/>
+<meta property="og:description" content="QA for AI reasoning · retake notes. Fix the issue and preserve approved work."/>
 <meta property="og:url" content="https://flashfrogluo.github.io/second-take/"/>
 <meta property="og:image" content="https://flashfrogluo.github.io/second-take/assets/social-card-en.png"/>
 <meta property="og:image:width" content="1200"/>
@@ -238,7 +238,7 @@
   <header>
     <h1>Second Take</h1>
     <div class="cat">QA for AI reasoning · retake notes</div>
-    <div class="tag">Turn a disappointing deep thinking into a better answer</div>
+    <div class="tag">Fix the issue and preserve approved work</div>
     <div class="hdrs"><a class="lang" href="index.html" title="切换到中文">中文</a>
     <button class="theme" id="theme" title="Switch light / dark">🌗 Auto</button></div>
   </header>
@@ -253,7 +253,7 @@
 
   <div class="lead">
     <p class="kicker">When you cannot name what is wrong, the only move left is "try again" — and that either misses the point or rewrites what was already right.</p>
-    <p>You paste an unsatisfying answer and the reasoning behind it — it names what went wrong and how to check, then hands you a <strong>retake note</strong> (an optimization &amp; checking instruction) you copy in full and <strong>paste back into the original chat</strong>, so the original AI answers better.</p>
+    <p>Compare a draft with the latest brief. Copy a retake note into the original chat, then check what changed and what stayed intact. Visible reasoning is optional.</p>
     <p>It does not write the answer for you. Your habits, your context and the result you want all stay in the original AI's chat.</p>
   </div>
 
@@ -266,12 +266,12 @@
 
   <h2 id="flow">How it works</h2>
   <div class="flow" role="img"
-       aria-label="You paste the original brief and the unsatisfying answer with its reasoning; it diagnoses which step broke, produces a fully copyable retake note, you paste it back and the original AI answers again; satisfied means output, not satisfied means back to the retake note for a pick-up">
-    <div class="step"><b>① User pastes in</b><span>the original brief +<br/>the answer +<br/>the reasoning behind it</span></div>
+       aria-label="Compare a draft with the latest brief. Copy a retake note into the original chat, then check what changed and what stayed intact. Visible reasoning is optional.">
+    <div class="step"><b>① Input</b><span>Active brief<br/>and current draft</span></div>
     <div class="ar">→</div>
-    <div class="step"><b>② Diagnosis</b><span>which step broke<br/>and what kind of fault</span></div>
+    <div class="step"><b>② Diagnosis</b><span>observable gaps<br/>and what to keep</span></div>
     <div class="ar">→</div>
-    <div class="step"><b>③ Retake note</b><span>重拍单<br/>a self-contained block you copy in full</span></div>
+    <div class="step"><b>③ Retake note</b><span>重拍单<br/>a copyable revision brief</span></div>
     <div class="ar">→</div>
     <div class="step"><b>④ Paste back</b><span>the original AI<br/>answers again from it</span></div>
     <div class="ar">→</div>
@@ -306,9 +306,9 @@
   <h2 id="get">What you get</h2>
   <p class="note" style="margin:0 0 10px">One <strong>retake note</strong> — copy it in full and paste it at the end of the original chat.</p>
   <div class="demo">
-    <div class="row"><div class="k">You paste in</div><div>the original brief, the unsatisfying answer, and the reasoning behind it</div></div>
-    <div class="row"><div class="k">You get</div><div><code>Ignore the reasoning and its output from the previous turn; rewrite paragraph 3, no cross-domain evidence, body text only</code></div></div>
-    <div class="row"><div class="k">Then</div><div>paste it back and the original AI answers again</div></div>
+    <div class="row"><div class="k">Brief</div><div>The plan now has three shots. The logo hold went missing from shot three.</div></div>
+    <div class="row"><div class="k">You get</div><div><code>Keep the three approved shots. Restore the logo hold at the end of shot three. Preserve all timings. Mark the logo file as pending if missing.</code></div></div>
+    <div class="row"><div class="k">Check</div><div>Compare all three timings and inspect the final beat. Verify footage separately.</div></div>
   </div>
   <p class="note tiny">Illustration only</p>
 
@@ -321,6 +321,7 @@
   <hr/>
 
   <h2 id="install">Install</h2>
+  <p class="note">Links are not fetched by default. Only an explicit request can trigger a single DeepSeek share lookup. Upgrading from 1.7.4 or earlier? Follow the migration instructions in the README.</p>
   <div class="install">
     <div class="cmd">
       <code id="cmd">npx skills add flashfrogluo/second-take</code>

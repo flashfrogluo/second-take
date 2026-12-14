@@ -17,7 +17,7 @@ Dimension 沿用通用维度：指令遵循 / 过程合理性 / 结果正确性 
 | # | Criterion | Type | Necessity | Priority | Dimension |
 |---|---|---|---|---|---|
 | A1 | 是否先判定产出目标（最终回答 / 改写后的深度思考），并在指令里保持一致？ | Objective | Explicit | Must have | 过程合理性 |
-| A2 | 原始用户指令是否全文内嵌，未出现"见上文""同上"这类指代词？ | Objective | Explicit | Must have | 指令遵循 |
+| A2 | 是否完整列明脱敏后的当前有效要求，未出现"见上文""同上"这类指代词？ | Objective | Explicit | Must have | 指令遵循 |
 | A3 | 后续轮次的追加指令是否与首轮指令同等对待、一并纳入？ | Objective | Implicit | Must have | 指令遵循 |
 | A4 | 是否未把其他对话里的追加指令搬进本次指令？ | Objective | Implicit | Must have | 指令遵循 |
 
@@ -79,7 +79,7 @@ Dimension 沿用通用维度：指令遵循 / 过程合理性 / 结果正确性 
 
 | # | Criterion | Type | Necessity | Priority | Dimension |
 |---|---|---|---|---|---|
-| G1 | 是否声明用户此前的全部指令、追加要求、表达习惯与思维方式继续有效？ | Objective | Explicit | Must have | 指令遵循 |
+| G1 | 是否保留兼容要求、排除已被替换或撤销的要求？ | Objective | Explicit | Must have | 指令遵循 |
 | G2 | 忽略范围是否只切掉上一轮深度思考及它直接产出的那一版，未写"忽略本对话中所有回答"？ | Objective | Explicit | Must have | 指令遵循 |
 | G3 | 声明中是否未使用指向不存在内容的指代词（如"下面【原始深度思考】"）？ | Objective | Implicit | Must have | 写作质量 |
 
@@ -100,7 +100,7 @@ Dimension 沿用通用维度：指令遵循 / 过程合理性 / 结果正确性 
 ## Must-have 精简版（赶时间时只过这 18 条）
 
 1. 是否判定并写明了产出目标（最终回答 / 改写后的深度思考）？ Must / 过程合理性
-2. 原始用户指令是否全文内嵌、未用指代词？ Must / 指令遵循
+2. 是否完整列明脱敏后的当前有效要求、未用指代词？ Must / 指令遵循
 3. 是否未内嵌深度思考全文，只给了有效结论清单？ Must / 指令遵循
 4. 是否点名禁用思考腔与元要求两类措辞？ Must / 语气
 5. 是否只交付用户要求的内容，保留其指定格式并排除额外过程说明？ Must / 指令遵循

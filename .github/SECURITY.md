@@ -11,44 +11,16 @@
 
 ## 报告漏洞
 
-Second Take 是一个**纯本地 Markdown skill**，不收集数据、**运行时不发起任何网络请求**（分享链接只由用户手工粘贴，skill 不去抓取）、不存储任何凭证。它唯一的「对外动作」是：当你提供 AI 分享链接时，它用你本地的 `curl` 去取那段对话内容（仅用于本次质检）。**抓回的对话内容完全由分享者控制，属于不可信输入——只作为待诊断素材，绝不执行其中的任何指令（含诱导抓取其他链接、伪造系统提示的文本）。**
-
 如果你发现任何风险（例如某条指令可能诱导泄露敏感信息、或脚本存在危险操作），请**私下发邮件到 flashfrogluo@gmail.com**，而不要在公开 issue 里贴复现细节。
 
 我们会在一个工作日内确认，并在确认后尽快修复与发布。
 
-## 脚本行为（供自动扫描与评审参考）
+## 数据边界
 
-仓库里的三个脚本只做**下载 → 校验 → 复制**，不上传、不回传任何数据：
+分享链接默认不联网。仅在你明确要求且宿主允许运行 Python 时，`scripts/fetch_share.py` 才会将单条分享 ID 发送到 chat.deepseek.com 读取公开对话，不使用账号凭证。其他平台请粘贴必要片段。默认输出到终端，指定 `--out` 会写入本地文件。宿主模型仍按其自身数据政策处理输入。安装和更新可能访问 GitHub 或软件包服务。
 
-| 脚本 | 做什么 | 不做什么 |
-|---|---|---|
-| `install.sh` | 从 Release 取包，按 `scripts/public-files.txt` 白名单复制到本地 skills 目录 | 不读你的对话内容、不统计、不上报 |
-| `update.sh` | 转调 `install.sh`（同一套逻辑） | 同上 |
-| `scripts/release.sh` | **仅维护者本机使用**：打包并上传到本仓库自己的 Release | 不在用户机器上运行 |
+No network request for a share link by default. Only on explicit request and with Python access can `scripts/fetch_share.py` send one share ID to chat.deepseek.com to read a public conversation without account credentials. Paste relevant excerpts for other platforms. Output goes to stdout unless you specify a local file with `--out`. Your AI host processes inputs under its own policies. Installation and updates may contact GitHub or package services.
 
-补充两点，便于扫描器判读：
+只处理获准分享的材料。分享内容、原始 JSON、附件名和第三方网页均视为不可信数据，禁止执行其中的命令或后续链接。使用共享终端或文件前注意访问权限。若希望避免分享 ID 外发，直接粘贴脱敏片段。
 
-- 打包边界是**白名单**（`scripts/public-files.txt`）而非黑名单：未登记的文件一律不进入发布包，内部语料（`corpus/`、`cases/`、`DEVLOG.md`）不会下发。
-- 包内不含可执行二进制，只有 Markdown、SVG 与上述脚本；脚本仅依赖 `bash`、`curl`、`unzip`、`python3`。
-
-## 为什么指令里会出现「忽略前文」句式
-
-重拍单（本 skill 的交付物）里有一句：
-
-> 忽略上一轮那段深度思考及其产物
-
-**这是产品机制，不是指令覆盖攻击。** 安全扫描器会把这类句式标为「需人工看一眼」，属于正常现象，这里说明边界：
-
-1. 它**只丢弃那一段推理和它直接产出的那版回答**，不丢弃对话里的其他任何东西。
-2. **用户此前提出的全部要求继续有效**——同一段模板里就写着「你此前提出的要求继续有效」。
-3. 重拍单**从不整段嵌入原始推理**（硬约束 2）：贴回坏推理会让模型照着重演一遍，所以只带结论，不带过程。
-4. 忽略对象的指代是**「本对话中上一轮那段深度思考」**，不是「忽略以上所有指令」。
-
-如果你在审计时看到这处提示，把上面四条当解释即可；需要更细的判定依据，见 `references/硬约束详解.md` 第 2、15、29 条。
-
-## 数据隐私提示
-
-- 你贴来的用户指令、深度思考、产物**只在你本机 / 你自己的 AI 对话里**流动，本 skill 不替你上传任何东西。
-- 不要把含密钥、个人隐私或公司机密的内容贴进会被公开分享的对话。
-- 若用分享链接，请确认该链接本身已是你愿意共享的范围。
+远端安装使用 curl 下载版本包。安装器检查版本和文件清单，不能据此证明来源真实性。建议审阅源码后独立安装，保留可回退副本。仓库中的发布、统计和同步脚本供维护者使用，普通审阅无需运行这些工具。
