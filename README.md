@@ -7,13 +7,21 @@
 [![Second Take · 再来一条 on AI Agents Listing](https://aiagentslisting.com/second-take/badge.svg?claim=22e45ea6aba9fc6b6ea6e23f03fe4be5)](https://aiagentslisting.com/mcp/second-take)
 [![CI](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml/badge.svg)](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml)
 
-## 深度思考推理诊断 × 个性化 Rubric
+## Reasoning Diagnostics & Adaptive Rubrics for AI Agents
 
-**把上一版犯过的错，变成下一版必须通过的验收题。**
+**面向 AI Agent 的深度思考推理诊断与自适应质量评测工具。**
 
-Second Take 对照用户要求、参考素材和历版产物，检查 AI 在哪一步引入了无据前提、跳过了必要推导，或在取舍中丢掉了硬约束。有可见的深度思考文本，就沿着论证定位偏差。只有答案时，只判断能核实的问题，不猜测模型内部的成因。
+> **Turn reasoning failures into verifiable criteria for the next attempt.**
+>
+> 将推理过程中暴露的问题，转化为下一次生成可验证的验收标准。
 
-完整版把两种视角写进一份**重拍单**。审阅模型从上一版提取已知缺陷，原模型在重写前根据本次任务补充领域标准。两份清单合并验收，原模型不能改写、替换或放宽已确认的判据。
+Second Take 是一款围绕深度思考推理诊断与个性化 Rubric 构建的开源 Agent Skill。
+
+它通过对照用户需求、可见推理过程、参考素材与多轮生成结果，识别意图偏移、逻辑缺陷、约束冲突及版本退步，将已确认的问题转化为针对性的修订要求与验收判据。
+
+在完整工作流中，Second Take 将历史缺陷与当前任务的领域标准结合，生成可粘回原对话的结构化重拍单，指导目标模型在保留已有正确成果的基础上完成修订与自检。
+
+适用于复杂推理、研究分析、AI 编程、Vibe Coding、Agent 任务复核及多模态创作等场景。
 
 [English](README_EN.md) · [安装](#安装) · [使用示例](https://flashfrogluo.github.io/second-take/) · [更新记录](CHANGELOG.md)
 

@@ -7,13 +7,17 @@
 [![Second Take · 再来一条 on AI Agents Listing](https://aiagentslisting.com/second-take/badge.svg?claim=22e45ea6aba9fc6b6ea6e23f03fe4be5)](https://aiagentslisting.com/mcp/second-take)
 [![CI](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml/badge.svg)](https://github.com/flashfrogluo/second-take/actions/workflows/ci.yml)
 
-## Reasoning diagnosis + a task-specific rubric
+## Reasoning Diagnostics & Adaptive Rubrics for AI Agents
 
-**Turn a flaw in the last answer into a test the next answer must pass.**
+> **Turn reasoning failures into verifiable criteria for the next attempt.**
 
-Second Take reviews an AI draft against your latest brief. When you supply a reasoning excerpt, it checks where a premise, inference or trade-off departs from the evidence. With only the answer, it flags observable mismatches and leaves the cause open.
+Second Take is an open-source Agent Skill for diagnosing reasoning errors and building task-specific rubrics.
 
-The full workflow combines two sources of criteria in a **retake note**. The reviewer captures failures from prior drafts. The original AI adds domain checks before rewriting. It must keep the reviewer’s checks intact and verify the result against both sets before delivery.
+It compares the user's requirements, visible reasoning, reference materials and successive outputs to identify intent drift, logical flaws, conflicting constraints and regressions. Each confirmed issue becomes a targeted revision request with a verifiable acceptance criterion.
+
+In the full workflow, Second Take combines known failures with domain standards for the current task. It produces a structured retake note you can paste into the original conversation so the target model can revise its work, preserve what already works and check the result.
+
+Use it for complex reasoning, research and analysis, AI-assisted programming, vibe coding, agent task review and multimodal creation.
 
 [中文](README.md) · [Install](#installation) · [Walkthrough](https://flashfrogluo.github.io/second-take/index-en.html) · [Changelog](CHANGELOG.md)
 
