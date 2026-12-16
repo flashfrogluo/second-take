@@ -240,7 +240,7 @@
     <div class="cat">Reasoning Diagnostics &amp; Adaptive Rubrics for AI Agents<br/>面向 AI Agent 的深度思考推理诊断与自适应质量评测工具。</div>
     <div class="tag">Turn reasoning failures into verifiable criteria for the next attempt.<br/>将推理过程中暴露的问题，转化为下一次生成可验证的验收标准。</div>
     <div class="hdrs"><a class="lang" href="index-en.html" title="Switch to English">EN</a>
-    <button class="theme" id="theme" title="切换深色 / 浅色">🌗 跟随系统</button></div>
+    <button class="theme" id="theme" title="切换深色、浅色和跟随系统">🌗 跟随系统</button></div>
   </header>
 
   <nav class="jump" aria-label="页面导航">
@@ -371,9 +371,10 @@
       btn.textContent = manual ? (mode === 'dark' ? '🌙 深色' : '☀️ 浅色') : '🌗 跟随系统';
     }
     btn.addEventListener('click', function () {
-      var cur = effective(), manual = root.getAttribute('data-theme');
-      if (!manual) root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
-      else if (manual === 'dark') root.setAttribute('data-theme', 'light');
+      var system = mq.matches ? 'dark' : 'light';
+      var manual = root.getAttribute('data-theme');
+      if (!manual) root.setAttribute('data-theme', system === 'dark' ? 'light' : 'dark');
+      else if (manual !== system) root.setAttribute('data-theme', system);
       else root.removeAttribute('data-theme');
       try {
         var m = root.getAttribute('data-theme');

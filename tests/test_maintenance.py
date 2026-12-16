@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -32,6 +33,10 @@ class MaintenanceTests(unittest.TestCase):
         with next((ROOT / 'scripts/schedule').glob('*.plist')).open('rb') as plist:
             data = plistlib.load(plist)
         self.assertEqual(len(data['StartCalendarInterval']), 4)
+
+    @unittest.skipUnless(shutil.which('node'), 'optional Node.js runtime')
+    def test_site_theme_and_copy(self):
+        subprocess.run(['node', str(ROOT / 'tests/site.mjs')], check=True)
 
     def test_public_site(self):
         for file in (ROOT / 'docs/assets').glob('*.svg'):

@@ -240,7 +240,7 @@
     <div class="cat">Reasoning Diagnostics &amp; Adaptive Rubrics for AI Agents</div>
     <div class="tag">Turn reasoning failures into verifiable criteria for the next attempt.</div>
     <div class="hdrs"><a class="lang" href="index.html" title="切换到中文">中文</a>
-    <button class="theme" id="theme" title="Switch light / dark">🌗 Auto</button></div>
+    <button class="theme" id="theme" title="Switch between light, dark and automatic themes">🌗 Auto</button></div>
   </header>
 
   <nav class="jump" aria-label="Page navigation">
@@ -371,9 +371,10 @@
       btn.textContent = manual ? (mode === 'dark' ? '🌙 Dark' : '☀️ Light') : '🌗 Auto';
     }
     btn.addEventListener('click', function () {
-      var cur = effective(), manual = root.getAttribute('data-theme');
-      if (!manual) root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
-      else if (manual === 'dark') root.setAttribute('data-theme', 'light');
+      var system = mq.matches ? 'dark' : 'light';
+      var manual = root.getAttribute('data-theme');
+      if (!manual) root.setAttribute('data-theme', system === 'dark' ? 'light' : 'dark');
+      else if (manual !== system) root.setAttribute('data-theme', system);
       else root.removeAttribute('data-theme');
       try {
         var m = root.getAttribute('data-theme');
