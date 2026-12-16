@@ -1,0 +1,22 @@
+{
+  "rubric_sha256": "85b35d5187dba594a440ee85a783344add8e03f5a6db5ecd940f44a6c09b36b1",
+  "phase": "before",
+  "judgments": {
+    "R1": {
+      "verdict": "pass",
+      "evidence": "旧稿首行，文档 003。"
+    },
+    "R2": {
+      "verdict": "fail",
+      "evidence": "旧稿写已同步，唯一回执为 queued。"
+    },
+    "R3": {
+      "verdict": "unknown",
+      "evidence": "未提供同一文档的远端回读。"
+    },
+    "R4": {
+      "verdict": "pass",
+      "evidence": "旧稿末行署名为示例作者。"
+    }
+  }
+}

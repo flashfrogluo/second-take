@@ -83,7 +83,8 @@ printf '==> Repository: %s\n==> Version: %s\n==> Asset: %s\n' "$REPO" "$TAG" "$A
 if [[ "$DRY_RUN" -eq 0 ]]; then
   [[ -n "${GITHUB_TOKEN:-}" ]] || fail 'GITHUB_TOKEN is required for publishing'
   git rev-parse --is-inside-work-tree >/dev/null || fail 'Publishing requires a git repository'
-  [[ -z "$(git status --porcelain --untracked-files=all)" ]] || fail 'Working tree is dirty; commit/clean before publishing'
+  status_text="$(git status --porcelain --untracked-files=all)" || fail 'Cannot verify working tree'
+  [[ -z "$status_text" ]] || fail 'Working tree is dirty; commit/clean before publishing'
   COMMIT="$(git rev-parse HEAD)"
   remote_head="$(git ls-remote origin HEAD | awk 'NR==1{print $1}')" || fail 'Could not query origin HEAD'
   [[ -n "$remote_head" && "$COMMIT" = "$remote_head" ]] || fail 'Local HEAD must match pushed remote default-branch HEAD'
@@ -161,11 +162,13 @@ RESP="$(curl -fsS -m 60 -X POST \
 release_fields="$(python3 -c '
 import json,sys
 obj=json.load(sys.stdin)
-assert isinstance(obj.get("id"),int) and obj.get("upload_url") and obj.get("draft") is True, "Invalid draft release response"
+if type(obj.get("id")) is not int or obj.get("draft") is not True or not isinstance(obj.get("upload_url"),str):
+    sys.exit("Invalid draft release response")
 print(str(obj["id"]) + " " + obj["upload_url"].split("{")[0])
 ' <<< "$RESP")" || fail 'Invalid draft release response'
 RELEASE_ID="${release_fields%% *}"
 UPLOAD_URL="${release_fields#* }"
+[[ "$UPLOAD_URL" = "https://uploads.github.com/repos/$REPO/releases/$RELEASE_ID/assets" ]] || fail 'Unexpected upload URL'
 
 printf '==> Uploading %s\n' "$ASSET"
 UPLOAD_RESP="$(curl -fsS -m 300 -X POST \
@@ -177,10 +180,10 @@ UPLOAD_RESP="$(curl -fsS -m 300 -X POST \
 python3 -c '
 import json,sys
 obj=json.load(sys.stdin)
-assert obj.get("name") == sys.argv[1], "Wrong uploaded asset"
-assert obj.get("state") == "uploaded", "Asset not uploaded"
-assert obj.get("size") == int(sys.argv[2]), "Uploaded byte count mismatch"
-assert obj.get("browser_download_url"), "Missing download URL"
+if not (obj.get("name") == sys.argv[1]): sys.exit("Wrong uploaded asset")
+if not (obj.get("state") == "uploaded"): sys.exit("Asset not uploaded")
+if not (obj.get("size") == int(sys.argv[2])): sys.exit("Uploaded byte count mismatch")
+if not (obj.get("browser_download_url")): sys.exit("Missing download URL")
 ' "$ASSET" "$ASSET_BYTES" <<< "$UPLOAD_RESP" || fail 'Upload verification failed'
 
 # After issuing PATCH, its outcome may be ambiguous on network failure: do not auto-delete.
@@ -195,7 +198,7 @@ PUBLISH_RESP="$(curl -fsS -m 60 -X PATCH \
 python3 -c '
 import json,sys
 obj=json.load(sys.stdin)
-assert obj.get("draft") is False and obj.get("tag_name") == sys.argv[1], "Release not published"
+if not (obj.get("draft") is False and obj.get("tag_name") == sys.argv[1]): sys.exit("Release not published")
 print("==> Published:", obj.get("html_url", ""))
 ' "$TAG" <<< "$PUBLISH_RESP" || fail 'Publish verification failed'
 cat <<EOF

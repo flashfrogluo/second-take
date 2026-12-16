@@ -6,6 +6,11 @@ before copying; the manifest is a file list, never executable configuration.
 """
 import argparse
 import fnmatch
+import os
+import stat
+import tempfile
+import tarfile
+import zipfile
 from pathlib import Path, PurePosixPath
 import re
 import shutil
@@ -46,6 +51,8 @@ DENIED = ('corpus', 'cases', 'metrics', 'DEVLOG.md', '.git', '.env', '.env.*',
 
 def public_paths(source, manifest=MANIFEST, allow_legacy=False, require_skill=True):
     source = Path(source).resolve()
+    if (source / 'SKILL.md').is_symlink() or Path(manifest).is_symlink():
+        raise ValueError('Symbolic link in source metadata')
     version = None
     if allow_legacy:
         match = re.search(r'^  version: "(\d+)\.(\d+)\.(\d+)"$',
@@ -84,6 +91,8 @@ def public_paths(source, manifest=MANIFEST, allow_legacy=False, require_skill=Tr
 
 def _stale_paths(destination, keep):
     manifest = destination / 'MANIFEST.txt'
+    if manifest.exists() and not manifest.is_file():
+        raise ValueError('Invalid previous manifest')
     if manifest.is_symlink():
         raise ValueError('Symbolic link in destination: MANIFEST.txt')
     previous = set(manifest.read_text(encoding='utf-8').splitlines()) if manifest.is_file() else set()
@@ -91,10 +100,19 @@ def _stale_paths(destination, keep):
     stale = []
     for name in sorted(previous - set(keep) - {'MANIFEST.txt'}):
         rel = PurePosixPath(name)
-        if not name or rel.is_absolute() or '..' in rel.parts or str(rel) != name:
+        if not rel.parts or rel.is_absolute() or '..' in rel.parts or str(rel) != name:
             raise ValueError(f'Invalid previous public path: {name}')
         stale.append(name)
-    return stale
+    # A destination manifest is not authority to delete user files.
+    # Only explicitly retired paths, including a downgrade, may be pruned.
+    for name in stale:
+        path = destination
+        for part in PurePosixPath(name).parts:
+            path = path / part
+            if path.is_symlink():
+                raise ValueError(f'Symbolic link in destination: {name}')
+    retired = set(RENAMED) | set(INTRODUCED)
+    return [name for name in stale if name in retired]
 
 
 def copy_public(source, destination, manifest=MANIFEST, allow_legacy=False):
@@ -128,23 +146,117 @@ def copy_public(source, destination, manifest=MANIFEST, allow_legacy=False):
                 raise ValueError(f'Symbolic link in destination: {name}')
             if path.exists() and (path.is_dir() if i == len(parts)-1 else not path.is_dir()):
                 raise ValueError(f'Conflicting destination path: {name}')
-    for name in names:
-        target = destination / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source / name, target)
-    for name in names:
-        if (destination / name).read_bytes() != (source / name).read_bytes():
-            raise ValueError(f'Copy verification failed: {name}')
-    removed = []
-    for name in stale_names:
-        path = destination / name
-        if path.is_file():
-            path.unlink()
-            removed.append(name)
-    (destination / 'MANIFEST.txt').write_text('\n'.join(sorted(names + ['MANIFEST.txt'])) + '\n', encoding='utf-8')
-    for name in removed:
-        print(f'  — 删除旧版残留: {name}', file=sys.stderr)
+            if i == len(parts)-1 and path.exists() and not path.is_file():
+                raise ValueError(f'Non-regular destination: {name}')
+    managed = names + stale_names + ['MANIFEST.txt']
+    if destination.exists() and any((destination / n).exists() for n in managed):
+        current = destination / 'SKILL.md'
+        if not current.is_file() or not re.search(
+                r'(?m)^name: ["\x27]?second-take["\x27]?\s*$', current.read_text(encoding='utf-8').split('\n---', 1)[0]):
+            raise ValueError('Destination contains unrelated files. Choose a fresh directory.')
+    _install(source, destination, names, stale_names)
     return names
+
+
+def _install(source, destination, names, stale):
+    """Verify staged bytes before replacing anything. Roll back ordinary IO errors."""
+    destination.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix='.install-', dir=destination))
+    staged, backup = work / 'next', work / 'prev'
+    restore = []
+    keep_backup = False
+    try:
+        for name in names:
+            target = staged / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source / name, target)
+            if target.read_bytes() != (source / name).read_bytes():
+                raise ValueError(f'Copy verification failed: {name}')
+        (staged / 'MANIFEST.txt').write_text(
+            '\n'.join(sorted(names + ['MANIFEST.txt'])) + '\n', encoding='utf-8')
+        for name in names + stale + ['MANIFEST.txt']:
+            target, old = destination / name, backup / name
+            if target.exists():
+                old.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(target, old)
+                restore.append((target, old))
+            elif name not in stale:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                restore.append((target, None))
+            if name not in stale:
+                os.replace(staged / name, target)
+    except BaseException:
+        for target, old in reversed(restore):
+            try:
+                if old is not None:
+                    os.replace(old, target)
+                elif target.exists():
+                    target.unlink()
+            except OSError:
+                keep_backup = True
+        if keep_backup:
+            print(f'Incomplete rollback. Recover original files from {backup}', file=sys.stderr)
+        raise
+    finally:
+        if not keep_backup:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+def extract_public(archive, destination):
+    """Read reviewed regular files only, from the root or a single wrapper folder."""
+    destination = Path(destination)
+    if destination.exists() or destination.is_symlink():
+        raise ValueError('Extraction requires a fresh directory')
+    allowed = {line.strip() for line in MANIFEST.read_text(encoding='utf-8').splitlines()
+               if line.strip() and not line.startswith('#')}
+    is_zip = zipfile.is_zipfile(archive)
+    with (zipfile.ZipFile(archive) if is_zip else tarfile.open(archive, 'r:gz')) as bundle:
+        members = bundle.infolist() if is_zip else bundle
+        files = {}
+        roots = set()
+        budget = 32 * 1024 * 1024
+        for i, item in enumerate(members):
+            if i >= 4096:
+                raise ValueError('Too many archive entries')
+            key = item.filename if is_zip else item.name
+            rel = PurePosixPath(key)
+            if rel.is_absolute() or '..' in rel.parts or '\\' in key:
+                raise ValueError('Invalid archive path')
+            directory = item.is_dir() if is_zip else item.isdir()
+            if directory:
+                continue
+            if is_zip:
+                kind = stat.S_IFMT(item.external_attr >> 16)
+                regular = kind in (0, stat.S_IFREG)
+            else:
+                regular = item.isfile()
+            if not regular or rel in files:
+                raise ValueError('Non-regular or duplicate archive entry')
+            if rel.name == 'SKILL.md' and len(rel.parts) <= 2:
+                roots.add(rel.parent)
+            files[rel] = item
+        if len(roots) != 1:
+            raise ValueError('Expected exactly one skill root')
+        root = roots.pop()
+        destination.mkdir()
+        for name in sorted(allowed):
+            item = files.get(root / name)
+            if item is None:
+                continue  # public_paths checks legacy versions and required files
+            size = item.file_size if is_zip else item.size
+            if not 0 <= size <= budget:
+                raise ValueError('Archive exceeds size limit')
+            budget -= size
+            target = destination / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with (bundle.open(item) if is_zip else bundle.extractfile(item)) as stream:
+                data = stream.read(size + 1)
+            if len(data) != size:
+                raise ValueError('Archive size mismatch')
+            with target.open('xb') as out:
+                out.write(data)
+            if name.endswith('.sh'):
+                target.chmod(0o755)
 
 
 def main():
@@ -152,10 +264,16 @@ def main():
     parser.add_argument('source', type=Path)
     parser.add_argument('destination', type=Path, nargs='?')
     parser.add_argument('--allow-legacy', action='store_true', help='Tolerate files introduced after the source version (see INTRODUCED); core files must still exist')
+    parser.add_argument('--extract', action='store_true', help='Stage reviewed files from a ZIP or tar.gz')
     args = parser.parse_args()
     try:
+        if args.extract:
+            if args.destination is None or args.allow_legacy:
+                parser.error('--extract requires archive and destination only')
+            extract_public(args.source, args.destination)
+            return
         names = copy_public(args.source, args.destination, allow_legacy=args.allow_legacy) if args.destination else public_paths(args.source, allow_legacy=args.allow_legacy)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, EOFError, tarfile.TarError, zipfile.BadZipFile, RuntimeError) as exc:
         parser.exit(1, f'Public-file check failed: {exc}\n')
     print(f'Public-file check passed: {len(names)} files')
 

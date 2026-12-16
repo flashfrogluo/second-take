@@ -5,6 +5,8 @@ tests/trigger-cases.md 的「人工验证方法」跑一遍。
 """
 import re
 import unittest
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,11 +115,29 @@ class TriggerCoverageTests(unittest.TestCase):
 
 
 class RubricConsistencyTests(unittest.TestCase):
+    @unittest.skipUnless((ROOT / 'scripts/render_prompts.py').is_file(), 'repository-only tool')
+    def test_standalone_prompts_match_live_workflow(self):
+        subprocess.run([sys.executable, str(ROOT / 'scripts/render_prompts.py')], check=True)
+
+    def test_reference_inventory(self):
+        body = (ROOT / 'references/优化与检查指令自查rubric.md').read_text(encoding='utf-8')
+        ids = re.findall(r'^\| ([A-H]\d+) \|', body, re.M)
+        self.assertEqual(len(ids), 43)
+        self.assertEqual(len(set(ids)), 43)
+        brief = body.split('## 快速复核')[1].split('##')[0]
+        subset = re.findall(r'[A-H]\d+', brief)
+        self.assertEqual(len(set(subset)), 18)
+        self.assertTrue(set(subset) <= set(ids))
+        rules = (ROOT / 'references/硬约束详解.md').read_text(encoding='utf-8')
+        self.assertEqual(re.findall(r'^(\d+)\. ', rules, re.M), list(map(str, range(1, 35))))
+        defects = (ROOT / 'references/判定细则.md').read_text(encoding='utf-8').split('## 五、')[1].split('## 六、')[0]
+        self.assertEqual(len(re.findall(r'^- \*\*', defects, re.M)), 13)
+
     def test_reference_templates(self):
-        for name in ('标注范例', '自生成rubric元指令', '硬约束详解'):
+        for name in ('标注范例', '自生成rubric元指令', '硬约束详解', '成稿自检清单', '优化与检查指令自查rubric'):
             with self.subTest(name=name):
                 body = (ROOT / 'references' / (name + '.md')).read_text(encoding='utf-8')
-                self.assertNotRegex(body, r'(8[-–]12|3[-–]6) 条|不写依据即视为「否」')
+                self.assertNotRegex(body, r'(8[-–]12|3[-–]6|5[-–]10|10[-–]12) 条|不写依据即视为「否」|全部为「是」才输出')
                 self.assertIn('无法判断', body)
                 self.assertIn('不适用', body)
 

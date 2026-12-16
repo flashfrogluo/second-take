@@ -14,3 +14,17 @@ scripts/schedule/uninstall-schedule.sh
 scripts/stats.sh
 scripts/sync-local.sh
 tests/test_revision.py
+scripts/render_prompts.py
+evals/probes.json
+evals/replay.py
+tests/test_replay.py
+evals/README.md
+evals/open.md
+tests/test_maintenance.py
+evals/example/checks.json
+evals/example/before.json
+evals/example/after.json
+evals/recheck.py
+evals/pilot.jsonl
+evals/REVIEW.md
+tests/test_recheck.py

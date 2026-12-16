@@ -4,7 +4,7 @@
 
 ## 我能贡献什么
 
-- **真实对话语料（脱敏后）**：你用某个 AI 拿到不满意结果、我们来做质检的那段，是最有价值的素材。
+- **最小复现**。优先提交合成案例，避免附上原始分享链接、账号信息或真实工作对话。
 - **新发现的机理**：凡是「换领域也成立」的出错规律，都可以抽象后补进 `SKILL.md` 或 `references/`。
 - **硬约束的反例 / 正例**：帮我们把 `references/硬约束详解.md` 写得更扎实。
 - **文档与翻译**：README、英文说明书、示例的润色。
@@ -20,7 +20,7 @@
 1. Fork 本仓库，开一个分支。
 2. 改动尽量小且聚焦；一条 PR 解决一件事。
 3. 如果是新机理，请在 PR 描述里写清：症状 → 根因 → 机理 → 规则，以及换域测试结果。
-4. 提交前跑一遍 `bash install.sh`（本地装到 `~/.workbuddy/skills/`）确认 SKILL.md frontmatter 正常。
+4. 提交前运行 `python3 tests/validate.py all`、`python3 -m unittest discover -s tests` 和 `bash install.sh --from-local "$(mktemp -d)/second-take"`。
 
 ## 行为准则
 

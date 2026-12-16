@@ -14,7 +14,7 @@ NEW_DESCRIPTION = next(
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry = "--dry-run" in sys.argv
-    if not args:
+    if len(args) != 1 or any(a.startswith("--") and a != "--dry-run" for a in sys.argv[1:]):
         print(__doc__)
         return 2
     root = Path(args[0]).expanduser().resolve()

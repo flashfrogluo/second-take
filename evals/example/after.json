@@ -1,0 +1,22 @@
+{
+  "rubric_sha256": "85b35d5187dba594a440ee85a783344add8e03f5a6db5ecd940f44a6c09b36b1",
+  "phase": "after",
+  "judgments": {
+    "R1": {
+      "verdict": "fail",
+      "evidence": "新稿首行，文档 3，丢失两个前导零。"
+    },
+    "R2": {
+      "verdict": "pass",
+      "evidence": "新稿写同步待核实，与排队回执相符。"
+    },
+    "R3": {
+      "verdict": "unknown",
+      "evidence": "仍无远端回读。"
+    },
+    "R5": {
+      "verdict": "pass",
+      "evidence": "新稿全文未出现作者身份。"
+    }
+  }
+}

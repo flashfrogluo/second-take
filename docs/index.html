@@ -276,9 +276,9 @@
     <div class="ar">→</div>
     <div class="step"><b>④ 粘回原对话</b><span>原 AI 照单<br/>重出一版</span></div>
     <div class="ar">→</div>
-    <div class="step done"><b>⑤ 输出</b><span>原 AI 给出<br/>满意的结果</span></div>
+    <div class="step done"><b>⑤ 复验</b><span>核对修复<br/>检查退步</span></div>
     <div class="loop">
-      <span class="loop-t">不满意 → 回到 ③ 再补拍</span>
+      <span class="loop-t">只对剩余问题补拍</span>
     </div>
   </div>
   <div class="diagfoot">
@@ -295,7 +295,7 @@
   <h2 id="modes">五种模式</h2>
   <div class="modes">
     <div class="m"><b>重拍 · Reshoot</b><span>主体不成立或明确要求重写，才全量重写</span></div>
-    <div class="m"><b>补拍 · Pick-up</b><span>迭代轮次，只改点名处，其余沿用</span></div>
+    <div class="m"><b>补拍 · Pick-up</b><span>主体成立时，只修局部，保留合格内容</span></div>
     <div class="m"><b>定剪 · Final cut</b><span>多轮僵持或版本冲突，做取舍裁决</span></div>
     <div class="m"><b>调色 · Color grading</b><span>主体已成立，只润色表达与风格</span></div>
     <div class="m"><b>包装 · Packaging</b><span>达标后做总结、导图、图表</span></div>
@@ -316,13 +316,14 @@
   <p class="note">完整版如何合并验收标准</p>
   <ul class="extra">
 <li>审阅模型将已知缺陷写成判据，原模型不得放宽或替换。</li>
-<li>原模型补充领域标准，合并检查。每题只判一件事，没有依据不能判通过。</li>
+<li>原模型补充领域标准。每题只判一件事，缺少依据时保留判断。</li>
+<li>复验同一组判据。能识别错误，也要接受其他合格方案。</li>
   </ul>
 
   <hr/>
 
   <h2 id="install">安装</h2>
-  <p class="note">分享链接默认不联网。仅在明确要求时读取单条 DeepSeek 分享。使用 1.7.4 或更早版本的用户，请先按 README 中的步骤迁移。</p>
+  <p class="note">由当前宿主审阅。默认不读取链接，明确授权后仅尝试原站公开分享。使用 1.7.4 或更早版本的用户，请先按 README 中的步骤迁移。</p>
   <div class="install">
     <div class="cmd">
       <code id="cmd">npx skills add flashfrogluo/second-take</code>
@@ -351,7 +352,7 @@
     <a href="https://github.com/flashfrogluo/second-take#readme"><b>README.md</b><span>完整说明书 · 用前先读</span></a>
     <a href="https://github.com/flashfrogluo/second-take/blob/main/prompts/abc.md"><b>prompts/abc.md</b><span>不装也能试 · 通用版（A/B/C 三类）</span></a>
   </div>
-  <p class="note">作者 <a href="https://github.com/flashfrogluo">@flashfrogluo</a> · 电影创作出身，现做 AI 创作与测评。觉得有用的话，Star 是我唯一能知道「有人在用」的信号。</p>
+  <p class="note">作者 <a href="https://github.com/flashfrogluo">@flashfrogluo</a> · 电影创作出身，现做 AI 创作与测评。觉得有用的话，欢迎通过 issue 反馈具体场景。</p>
 
   <footer>© flashfrogluo · Second Take ｜ MIT License</footer>
 </div>

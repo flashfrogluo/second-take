@@ -9,6 +9,7 @@ import zipfile
 import uuid
 import os
 import re
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.search(r'^  version: "([^\"]+)"', (ROOT / 'SKILL.md').read_text(), re.M)[1]
@@ -61,6 +62,77 @@ class PackagingTests(unittest.TestCase):
             share.parse_share_id("https://example.org/share/abc")
         body = [{"fragments":[{"type":"RESPONSE","content":"hello"}]}]
         self.assertIn("hello", share.render({"data":{"biz_data":{"messages":body}}}))
+
+    def test_share_requires_source_before_opening(self):
+        spec = importlib.util.spec_from_file_location("share", ROOT / "scripts/fetch_share.py")
+        share = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(share)
+        with mock.patch.object(share.urllib.request, "build_opener") as make:
+            for argv in (["unknown_ID"], ["https://example.org/share/a"],
+                         ["--deepseek-id", "https://example.org/share/a"]):
+                with self.subTest(argv=argv), mock.patch.object(share.sys, "argv", ["share", *argv]), self.assertRaises(SystemExit):
+                    share.main()
+            make.assert_not_called()
+            opener = make.return_value
+            response = opener.open.return_value.__enter__.return_value
+            response.read.return_value = b'{"data":{"biz_data":{"messages":[{"fragments":[{"content":"ok"}]}]}}}'
+            for argv in (["--deepseek-id", "a"], ["https://chat.deepseek.com/share/a?unused=b"]):
+                with mock.patch.object(share.sys, "argv", ["share", *argv]), mock.patch.object(share.sys, "stdout"):
+                    share.main()
+                self.assertEqual(opener.open.call_args.args[0].full_url, share.ENDPOINT + "?share_id=a")
+            self.assertEqual(opener.open.call_count, 2)
+
+    def test_unrelated_destination_is_not_adopted(self):
+        self.dst.mkdir()
+        readme = self.dst / 'README.md'
+        readme.write_text('mine')
+        with self.assertRaisesRegex(ValueError, 'unrelated'):
+            pkg.copy_public(self.src, self.dst)
+        self.assertEqual(readme.read_text(), 'mine')
+
+    def test_install_io_errors_preserve_all_previous_files(self):
+        names = pkg.copy_public(self.src, self.dst)
+        for name in names[:2]:
+            (self.dst / name).write_text('old content')
+        def snapshot():
+            return {p.relative_to(self.dst): p.read_bytes() for p in self.dst.rglob('*') if p.is_file()}
+        previous = snapshot()
+        for module, op in [(pkg.shutil, 'copy2'), (pkg.os, 'replace')]:
+            real = getattr(module, op)
+            def broken(src, dst):
+                if Path(src).name == Path(names[1]).name and 'prev' not in Path(src).parts:
+                    raise OSError('simulated disk error')
+                return real(src, dst)
+            with self.subTest(op=op), mock.patch.object(module, op, broken):
+                with self.assertRaises(OSError):
+                    pkg.copy_public(self.src, self.dst)
+            self.assertEqual(snapshot(), previous)
+
+    def test_archive_rejects_ambiguous_roots(self):
+        archive = self.base / 'test.zip'
+        with zipfile.ZipFile(archive, 'w') as z:
+            for prefix in ['a/', 'b/']:
+                z.write(self.src / 'SKILL.md', prefix + 'SKILL.md')
+        with self.assertRaisesRegex(ValueError, 'one skill root'):
+            pkg.extract_public(archive, self.dst)
+        self.assertFalse(self.dst.exists())
+
+    def test_share_export_is_private_and_exclusive(self):
+        spec = importlib.util.spec_from_file_location("share", ROOT / "scripts/fetch_share.py")
+        share = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(share)
+        body = [{"fragments":[{"type":"RESPONSE","content":"test\x1b[1m"}]}]
+        data = {"data":{"biz_data":{"messages":body}}}
+        out = self.base / "private.txt"
+        with mock.patch.object(share, "fetch", return_value=data), mock.patch.object(
+                share.sys, "argv", ["share", "--deepseek-id", "fixture", "--out", str(out)]), mock.patch.object(share.sys, "stderr"):
+            share.main()
+            self.assertEqual(out.stat().st_mode & 0o077, 0)
+            self.assertNotIn("\x1b", out.read_text())
+            out.write_text('previous')
+            with self.assertRaises(SystemExit):
+                share.main()
+            self.assertEqual(out.read_text(), 'previous')
 
     def poison(self):
         for name in ['.env', 'corpus/raw.txt', 'cases/private.md', 'DEVLOG.md',
@@ -225,18 +297,19 @@ exit 22
                 manifest.write_text('SKILL.md\n' + entry + '\n')
                 with self.assertRaises(ValueError): pkg.public_paths(self.src, manifest)
 
-    def test_reinstall_prunes_files_dropped_from_manifest(self):
+    def test_reinstall_preserves_unrecognized_local_paths(self):
         pkg.copy_public(self.src, self.dst)
         stale = self.dst / 'references' / 'old-removed-file.md'
         stale.write_text('old rule', encoding='utf-8')
         manifest = self.dst / 'MANIFEST.txt'
         manifest.write_text(manifest.read_text(encoding='utf-8') + 'references/old-removed-file.md\n', encoding='utf-8')
         pkg.copy_public(self.src, self.dst)
-        self.assertFalse(stale.exists(), 'stale file from a previous install must be removed')
+        self.assertEqual(stale.read_text(), 'old rule', 'a manifest entry alone cannot authorize deletion')
         self.assertTrue((self.dst / 'SKILL.md').exists())
 
     def test_renamed_file_leaves_no_old_copy(self):
         self.dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(self.src / 'SKILL.md', self.dst / 'SKILL.md')
         old = self.dst / 'tests/samples/07-video-caption.json'
         old.parent.mkdir(parents=True, exist_ok=True)
         old.write_text('{}', encoding='utf-8')
@@ -305,13 +378,13 @@ exit 22
         self.dst.mkdir(); (self.dst / 'references').mkdir()
         note = self.dst / 'references/local-note.md'; note.write_text('local note')
         log = self.dst / 'DEVLOG.md'; log.write_text('local log')
-        skill = self.dst / 'SKILL.md'; skill.write_text('original')
+        skill = self.dst / 'SKILL.md'; skill.write_text('---\nname: second-take\n---\noriginal')
         command = ['bash', str(ROOT / 'scripts/sync-local.sh')]
         # Failed backup must leave the installation unchanged.
         cp = bindir / 'cp'; cp.write_text('#!/bin/sh\nexit 1\n'); cp.chmod(0o755)
         result = subprocess.run(command, env=env, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(skill.read_text(), 'original')
+        self.assertTrue(skill.read_text().endswith('original'))
         cp.unlink()
         subprocess.run(command, env=env, check=True, capture_output=True)
         self.assertEqual(note.read_text(), 'local note')
@@ -382,13 +455,14 @@ if '--data-binary' in a:
     print(json.dumps({'name':'second-take-latest.zip','state':'uploaded','size':size+(1 if scenario=='wrong-size' else 0),'browser_download_url':'https://github.com/example/asset'}))
 else:
     data=json.loads(a[a.index('-d')+1]); assert data['draft'] is True and data['target_commitish']=='a'*40
-    print(json.dumps({'id':123,'draft':True,'upload_url':'https://uploads.github.com/repos/example/second-take/releases/123/assets{?name}'}))
+    print(json.dumps({'id':123,'draft':True,'upload_url':'https://example.org' if scenario=='wrong-host' else 'https://uploads.github.com/repos/example/second-take/releases/123/assets{?name}'}))
 """
         for name in ('curl', 'git'):
             p = bindir / name; p.write_text(fake); p.chmod(0o755)
         cases = {
             'success': (0, ['POST', 'POST', 'PATCH']),
             'upload-failure': (1, ['POST', 'POST', 'DELETE']),
+            'wrong-host': (1, ['POST', 'DELETE']),
             'wrong-size': (1, ['POST', 'POST', 'DELETE']),
             'publish-timeout': (1, ['POST', 'POST', 'PATCH']),
             'existing-tag': (1, []),
@@ -396,7 +470,7 @@ else:
         for case, (failure, expected) in cases.items():
             with self.subTest(case=case):
                 log = self.base / (case + '.txt')
-                env = dict(os.environ, PATH=str(bindir)+os.pathsep+os.environ['PATH'], GITHUB_TOKEN='synthetic-test-token', RELEASE_CASE=case, RELEASE_LOG=str(log), TEST_VERSION=VERSION)
+                env = dict(os.environ, PATH=str(bindir)+os.pathsep+os.environ['PATH'], GITHUB_TOKEN='synthetic-test-token', RELEASE_CASE=case, PYTHONOPTIMIZE='1', RELEASE_LOG=str(log), TEST_VERSION=VERSION)
                 result = subprocess.run(['bash', str(self.src/'scripts/release.sh'), VERSION, '--repo', 'example/second-take'], env=env, capture_output=True, text=True)
                 self.assertEqual(int(result.returncode != 0), failure, result.stderr)
                 self.assertEqual(log.read_text().splitlines() if log.exists() else [], expected)

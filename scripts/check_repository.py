@@ -8,7 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def check_repository(root=ROOT):
     allowed = set(public_paths(root))
-    allowed.update(public_paths(root, root / 'scripts/repository-files.txt', require_skill=False))
+    repo_only = set(public_paths(root, root / 'scripts/repository-files.txt', require_skill=False))
+    shared = allowed & repo_only
+    if shared:
+        raise ValueError('Repository-only paths in installation: ' + ', '.join(sorted(shared)))
+    allowed.update(repo_only)
     tracked = set(subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z']).decode().split('\0')) - {''}
     blocked = sorted(tracked - allowed)
     if blocked:

@@ -18,10 +18,10 @@ REF="${REF:-main}"
 
 PACKAGER="$(cd "$(dirname "$0")" && pwd)/package_files.py"
 DIFF_ONLY=0
-[ "${1:-}" = "--diff" ] && DIFF_ONLY=1
+case "$#:${1:-}" in 0:) ;; 1:--diff) DIFF_ONLY=1 ;; *) echo "usage: $0 [--diff]" >&2; exit 2 ;; esac
 
 command -v curl >/dev/null || { echo "需要 curl" >&2; exit 1; }
-command -v tar  >/dev/null || { echo "需要 tar" >&2; exit 1; }
+command -v python3 >/dev/null || { echo "需要 python3" >&2; exit 1; }
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
@@ -29,8 +29,7 @@ echo "==> 下载 $REPO@${REF}（走 codeload，避开 git clone）"
 URL="https://codeload.github.com/$REPO/tar.gz/refs/heads/$REF"
 curl -fsSL -m 180 --retry 5 --retry-all-errors "$URL" -o "$TMP/src.tar.gz" \
   || { echo "下载失败：$URL" >&2; exit 1; }
-mkdir -p "$TMP/src"
-tar -xzf "$TMP/src.tar.gz" -C "$TMP/src" --strip-components=1
+python3 "$PACKAGER" --extract "$TMP/src.tar.gz" "$TMP/src"
 [ -f "$TMP/src/SKILL.md" ] || { echo "归档内容异常，未找到 SKILL.md" >&2; exit 1; }
 echo "  已解压到临时目录"
 
@@ -42,7 +41,11 @@ fi
 
 echo
 echo "==> 差异（新增 / 变更）"
-diff -rq "$TMP/src" "$DEST" 2>/dev/null | grep -v "^Only in $DEST: \.apply-backup" | sed 's/^/  /' || echo "  无差异"
+if diff -rq "$TMP/src" "$DEST"; then
+  echo "  无差异"
+else
+  [[ $? -eq 1 ]] || { echo "差异检查失败" >&2; exit 1; }
+fi
 
 if [ "$DIFF_ONLY" -eq 1 ]; then
   echo
@@ -65,7 +68,7 @@ for item in "$DEST"/* "$DEST"/.[!.]*; do
 done
 
 echo "==> 更新公开文件（保留本地额外文件）"
-python3 "$PACKAGER" "$TMP/src" "$DEST"
+python3 "$PACKAGER" "$TMP/src" "$DEST" --allow-legacy
 echo "  ✓ 完成"
 
 echo

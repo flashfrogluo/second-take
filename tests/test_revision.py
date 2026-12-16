@@ -23,7 +23,7 @@ def unique_object(pairs):
 def score(raw):
     try:
         obj = json.loads(raw, object_pairs_hook=unique_object)
-    except ValueError:
+    except (ValueError, RecursionError):
         obj = None
     valid = isinstance(obj, dict) and set(obj) == {"shots", "logo"}
     fixed = isinstance(obj, dict) and obj.get("logo") is True

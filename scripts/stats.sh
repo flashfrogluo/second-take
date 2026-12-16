@@ -32,7 +32,7 @@ for arg in "$@"; do
   esac
 done
 
-mkdir -p "$OUT_DIR"
+if [[ "$NO_WRITE" -eq 0 && "$ONLY_HISTORY" -eq 0 ]]; then mkdir -p "$OUT_DIR"; fi
 HIST_JSONL="$OUT_DIR/history.jsonl"
 LATEST_MD="$OUT_DIR/latest.md"
 
@@ -64,7 +64,7 @@ if [ "$ONLY_HISTORY" -eq 1 ]; then
     echo "先跑一次 ./stats.sh，或安装定时任务。"
     exit 0
   }
-  python3 - "$HIST_JSONL" <<'PYEOF'
+  python3 - "$HIST_JSONL" "$REPO" <<'PYEOF'
 import json, sys
 
 rows = []
@@ -73,7 +73,9 @@ for line in open(sys.argv[1], encoding='utf-8').read().splitlines():
     if not line:
         continue
     try:
-        rows.append(json.loads(line))
+        row = json.loads(line)
+        if row.get('repo', sys.argv[2]) == sys.argv[2]:
+            rows.append(row)
     except Exception:
         pass
 if not rows:
@@ -102,60 +104,22 @@ if len(rows) >= 2:
             print(f"  {label:<10} —（本次没有这项数据）")
             continue
         if av is None:
-            pts = [r.get(k) for r in rows if r.get(k) is not None]
+            pts = [r.get(k) for r in rows[:-1] if r.get(k) is not None]
             if not pts:
-                print(f"  {label:<10} —（历史里始终没有）")
+                print(f"  {label:<10} —（没有可比的历史值）")
                 continue
-            av = pts[0]
+            print(f"  {label:<10} —（上次缺失，略过该次比较）")
+            continue
         d = bv - av
         sign = '+' if d >= 0 else ''
         print(f"  {label:<10} {sign}{d}")
 
-# ── 转化率：这是判断「有没有人真的喜欢」的核心，单个数字说明不了问题 ──
 last = rows[-1]
-views = last.get('traffic_14d_views')
-uniques = last.get('traffic_14d_uniques')
-clones = last.get('traffic_14d_clones')
-stars = last.get('stars') or 0
-installs = last.get('installs')
-dl = last.get('downloads') or 0
-
-print("\n漏斗（原始数字，先看绝对值）")
-print(f"  独立访客（14 天窗口）   {uniques if uniques is not None else '—'}")
-print(f"  星标（历史累计）        {stars}")
-print(f"  安装量（历史累计）      {installs if installs is not None else '— 未收录，读不到'}")
-print(f"  附件下载（历史累计）    {dl}")
-
-# 只有「同源」的两个数才能相除。
-# 星标与访客都是历史累计/窗口内可比的存量指标，相除有意义；
-# 但安装量与下载量是历史累计，而访客只有 14 天窗口——
-# 两者分母不同源，相除会得出 >100% 的荒谬结果，所以只在合理时才给比例。
-print("\n转化（只给分子分母同源的比值）")
-if uniques:
-    rate = stars / uniques * 100
-    verdict = "   ← 低于 2%，落地页没能说服访客" if rate < 2 else ""
-    print(f"  访客 → 星标      {stars}/{uniques} = {rate:.1f}%{verdict}")
-    if dl and dl <= uniques:
-        print(f"  访客 → 附件下载  {dl}/{uniques} = {dl/uniques*100:.1f}%")
-    else:
-        print(f"  访客 → 附件下载  不给比值：下载是历史累计（{dl}），访客只有 14 天窗口，分母不同源")
-    if installs:
-        print(f"  访客 → 安装      不给比值：安装是历史累计（{installs}），访客只有 14 天窗口，分母不同源")
-else:
-    print("  —（访客数需要 token 才能读；设置 GITHUB_TOKEN 后重跑）")
-
-# 一句能直接照着行动的判断，而不是丢一堆数字给读者
-print("\n结论")
-if stars == 0 and uniques:
-    print(f"  有 {uniques} 个独立访客但 0 星标——问题在落地页的转化，不在流量。")
-elif stars == 0:
-    print("  还没有访客数据。先解决曝光，再谈转化。")
-elif uniques and stars / uniques * 100 >= 5:
-    print(f"  访客转星标 {stars/uniques*100:.1f}%，落地页是有效的。可以开始放量。")
-else:
-    print("  转化率中等偏低，优先优化首屏与安装入口。")
-if installs == 0 and stars == 0:
-    print("  安装量与星标都是 0：当前阶段的核心是「让第一个真实用户用起来」。")
+print("\n不同统计口径分列，不能据此计算访客转化率。")
+print("  独立访客（14 天）", num(last, 'traffic_14d_uniques'))
+print("  当前星标", num(last, 'stars'))
+print("  skills.sh 报告安装量", num(last, 'installs'))
+print("  已读取的 Release 附件下载次数", num(last, 'downloads'))
 PYEOF
   exit 0
 fi
@@ -172,69 +136,44 @@ gh_api() {
   fi
 }
 
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
 echo "==> 采集 GitHub 仓库数据: $REPO"
-REPO_JSON="$(gh_api "https://api.github.com/repos/$REPO")" \
-  || { echo "GitHub API 请求失败" >&2; exit 1; }
-
-echo "==> 采集 releases 下载量"
-RELEASES_JSON="$(gh_api "https://api.github.com/repos/$REPO/releases?per_page=100" || echo '[]')"
-
-TRAFFIC_JSON='null'
-CLONES_JSON='null'
+gh_api -f "https://api.github.com/repos/$REPO" -o "$TMP/repo.json" || exit 1
+gh_api -f "https://api.github.com/repos/$REPO/releases?per_page=100" -o "$TMP/releases.json" || rm -f "$TMP/releases.json"
 if [ -n "${GITHUB_TOKEN:-}" ]; then
-  echo "==> 采集 Traffic（14 天窗口，需 token）"
-  TRAFFIC_JSON="$(gh_api "https://api.github.com/repos/$REPO/traffic/views" || echo 'null')"
-  CLONES_JSON="$(gh_api "https://api.github.com/repos/$REPO/traffic/clones" || echo 'null')"
+  for key in views clones; do
+    gh_api -f "https://api.github.com/repos/$REPO/traffic/$key" -o "$TMP/$key.json" || rm -f "$TMP/$key.json"
+  done
 fi
-export CLONES_JSON
-
-echo "==> 采集 skills.sh 安装量"
-SKILLSH_JSON="$(curl -sS -m 30 \
-  "https://www.skills.sh/api/search?q=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$SKILL_NAME")" || echo '{}')"
-
-# 索引正身判定：搜索接口是模糊匹配，可能给出同名无关结果，不足以证明已收录。
-# /api/download 是权威信号——已收录返回 200，未收录 404（索引直接服务该路径）。
-echo "==> 校验 skills.sh 索引状态"
-INDEX_HTTP="$(curl -s -o /dev/null -m 30 -w '%{http_code}' \
-  "https://www.skills.sh/api/download/$SKILL_ID/$SKILL_NAME" || echo '000')"
-export INDEX_HTTP
-
-REGISTRY_JSON="$(curl -sS -m 30 \
-  "https://registry.npmjs.org/skills" || echo '{}')"
-
-# ---------- 汇总 ----------
-export REPO_JSON RELEASES_JSON TRAFFIC_JSON SKILLSH_JSON REGISTRY_JSON
+query="$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))' "$SKILL_NAME")"
+curl -fsS -m 30 "https://www.skills.sh/api/search?q=$query" -o "$TMP/skills.json" || rm -f "$TMP/skills.json"
 export SKILL_ID SKILL_NAME REPO
-SUMMARY="$(python3 <<'PY'
-import json, os, datetime
+SUMMARY="$(python3 - "$TMP" <<'PY'
+import json, os, datetime, sys
+from pathlib import Path
 
-def load(name, default):
-    raw = os.environ.get(name, '')
+def load(name):
     try:
-        return json.loads(raw) if raw.strip() else default
-    except Exception:
-        return default
+        return json.loads((Path(sys.argv[1]) / (name + '.json')).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
 
-repo = load('REPO_JSON', {})
+repo = load('repo')
 if not isinstance(repo, dict) or 'stargazers_count' not in repo:
-    msg = repo.get('message') if isinstance(repo, dict) else None
-    raise SystemExit(f"GitHub 返回异常：{msg or '未知错误'}（检查仓库名或 API 限额）")
-
-releases = load('RELEASES_JSON', [])
-if not isinstance(releases, list):
-    releases = []
-traffic = load('TRAFFIC_JSON', None)
-clones_traffic = load('CLONES_JSON', None)
-skillsh = load('SKILLSH_JSON', {})
-registry = load('REGISTRY_JSON', {})
-
+    raise SystemExit("未取得仓库统计，保留上次快照。")
+releases = load('releases')
+traffic = load('views')
+clones_traffic = load('clones')
+skillsh = load('skills')
 skill_id = os.environ.get('SKILL_ID', '')
 skill_name = os.environ.get('SKILL_NAME', '')
 
 # release 资产明细
 assets = []
-downloads = 0
-for r in releases:
+have_releases = isinstance(releases, list)
+downloads = 0 if have_releases else None
+for r in (releases if have_releases else []):
     for a in r.get('assets', []):
         c = a.get('download_count', 0)
         downloads += c
@@ -246,25 +185,10 @@ res = skillsh.get('skills') if isinstance(skillsh, dict) else None
 if isinstance(res, list):
     for i, s in enumerate(res, 1):
         sid = str(s.get('id', ''))
-        if sid == f"{skill_id}/{skill_name}" or sid.startswith(skill_id + '/'):
+        if sid == f"{skill_id}/{skill_name}" or (s.get('source') == skill_id and s.get('name') == skill_name):
             installs = s.get('installs')
             rank_hit = i
             break
-    if installs is None:
-        # 退一步：source 字段匹配
-        for i, s in enumerate(res, 1):
-            if str(s.get('source', '')) == skill_id:
-                installs = s.get('installs')
-                rank_hit = i
-                break
-
-npm_dl = None
-if isinstance(registry, dict):
-    try:
-        npm_dl = registry['downloads']['last-month']
-    except Exception:
-        npm_dl = None
-
 out = {
     'date': datetime.date.today().isoformat(),
     'repo': os.environ.get('REPO', ''),
@@ -272,15 +196,12 @@ out = {
     'forks': repo.get('forks_count', 0),
     'watchers': repo.get('subscribers_count', 0),
     'open_issues': repo.get('open_issues_count', 0),
-    'releases': len(releases),
+    'releases': len(releases) if have_releases else None,
     'downloads': downloads,
     'assets': assets,
     'installs': installs,
     'installs_rank_in_search': rank_hit,
     'installs_indexed': installs is not None,
-    'index_download_http': os.environ.get('INDEX_HTTP', '000'),
-    'index_listed': os.environ.get('INDEX_HTTP', '') == '200',
-    'npm_skills_last_month': npm_dl,
     'traffic_14d_clones': (clones_traffic or {}).get('count') if isinstance(clones_traffic, dict) else None,
     'traffic_14d_clone_uniques': (clones_traffic or {}).get('uniques') if isinstance(clones_traffic, dict) else None,
     'traffic_14d_views': (traffic or {}).get('count') if isinstance(traffic, dict) else None,
@@ -298,21 +219,13 @@ print()
 print("=" * 56)
 print(f"  second-take 影响力快照 · {d['date']}")
 print("=" * 56)
-print(f"  星标 Star        {d['stars']:>8}     ← 收藏 / 受喜欢程度")
+print(f"  星标 Star        {d['stars']:>8}")
 print(f"  Fork             {d['forks']:>8}")
 print(f"  关注 Watch       {d['watchers']:>8}     （页面上不显示，仅你可见）")
 print(f"  Open issues      {d['open_issues']:>8}")
-print(f"  Releases         {d['releases']:>8}")
-print(f"  Release 下载量   {d['downloads']:>8}")
-listed = d.get('index_listed')
-if listed:
-    print(f"  skills.sh 收录   {'已收录':>8}     （/api/download 返回 200）")
-elif listed is False:
-    print(f"  skills.sh 收录   {'未收录':>8}     （/api/download 返回 {d.get('index_download_http')}）")
-if d['installs_indexed']:
-    print(f"  skills.sh 安装量 {d['installs']:>8}     ← 真实使用量")
-if d.get('npm_skills_last_month') is not None:
-    print(f"  skills CLI 月下载 {d['npm_skills_last_month']:>7}")
+print("  已读取 Release 数（最多 100）", d['releases'] if d['releases'] is not None else '未知')
+print("  附件下载次数", d['downloads'] if d['downloads'] is not None else '未知')
+print("  skills.sh 报告安装量", d['installs'] if d['installs'] is not None else '未知')
 if d.get('traffic_14d_views') is not None:
     print(f"  14 天访客        {d['traffic_14d_uniques']:>8} 独立 / {d['traffic_14d_views']} 次浏览")
 if d.get('traffic_14d_clones') is not None:
@@ -324,22 +237,6 @@ if d['assets']:
     print("  附件明细：")
     for a in d['assets']:
         print(f"    {a['release']:<12} {a['name']:<32} {a['downloads']:>6} 次")
-if not d.get('index_listed'):
-    print()
-    print("  索引未生效。机理（已由维护者确认）：")
-    print("    收录由「一次成功的安装」触发——CLI 安装后上报")
-    print("    add-skill.vercel.sh/t?event=install&source=<owner/repo>&skills=<name>，")
-    print("    服务端据此建索引，按自己的周期重爬，不即时生效。")
-    print("    触发方式（用标准 owner/repo 形式；已实测可用）：")
-    print("      npx -y skills@latest add flashfrogluo/second-take \\")
-    print("        -s second-take -a universal -y")
-    print("    ⚠ 不要用归档 URL（codeload tar.gz）——那条路径的隐私查询会挡掉上报，")
-    print("      实测 0 条 telemetry，装上了也不会被索引（2026-10-07 实测）。")
-    print("    上报端点：https://www.skills.sh/tele/t?event=install&source=<owner/repo>&skills=<name>")
-    print("    不要提 indexing issue——机器人会回复「No manual reindex request is needed」并关闭。")
-if not d['releases']:
-    print()
-    print("  ⚠  尚无 release，因此没有可统计的下载量。跑 scripts/release.sh 发一个。")
 PY
 
 if [ "$NO_WRITE" -eq 1 ]; then
@@ -364,18 +261,14 @@ rows = []
 if hist_path.exists():
     for line in hist_path.read_text(encoding='utf-8').splitlines():
         line = line.strip()
-        if not line:
-            continue
-        try:
-            rows.append(json.loads(line))
-        except Exception:
-            pass  # 跳过被写坏的中间行，不让它毁掉整份历史
+        if line:
+            rows.append(json.loads(line))  # Fail without overwriting a damaged history.
 
 today = summary['date']
 merged = []
 replaced = False
 for r in rows:
-    if r.get('date') == today:
+    if r.get('date') == today and r.get('repo') == summary['repo']:
         merged.append(summary)   # 同一天：用最新数据覆盖
         replaced = True
     else:
@@ -383,25 +276,25 @@ for r in rows:
 if not replaced:
     merged.append(summary)
 
-with hist_path.open('w', encoding='utf-8') as f:
+import tempfile
+with tempfile.NamedTemporaryFile('w', dir=hist_path.parent, delete=False, encoding='utf-8') as f:
     for r in merged:
         f.write(json.dumps(r, ensure_ascii=False) + '\n')
+os.replace(f.name, hist_path)
 PY
-python3 - "$SUMMARY" > "$LATEST_MD" <<'PY'
+python3 - "$SUMMARY" > "$TMP/latest.md" <<'PY'
 import json, sys
 d = json.loads(sys.argv[1])
 print(f"# second-take 影响力快照 · {d['date']}\n")
 print("| 指标 | 数值 | 说明 |")
 print("|---|---:|---|")
-print(f"| 星标 Star | {d['stars']} | 收藏 / 受喜欢程度 |")
+print(f"| 星标 Star | {d['stars']} | 当前值 |")
 print(f"| Fork | {d['forks']} | |")
 print(f"| 关注 Watch | {d['watchers']} | 仅仓库所有者可见 |")
 print(f"| Open issues | {d['open_issues']} | |")
-print(f"| Releases | {d['releases']} | |")
-print(f"| Release 下载量 | {d['downloads']} | 仅附件可统计 |")
-print(f"| skills.sh 安装量 | {d['installs'] if d['installs_indexed'] else '未收录'} | 真实使用量 |")
-if d.get('npm_skills_last_month') is not None:
-    print(f"| skills CLI 月下载 | {d['npm_skills_last_month']} | 生态热度参考 |")
+print(f"| Releases | {d['releases'] if d['releases'] is not None else '未知'} | 最多 100 条 |")
+print(f"| Release 下载量 | {d['downloads'] if d['downloads'] is not None else '未知'} | 已读取的附件次数 |")
+print(f"| skills.sh 安装量 | {d['installs'] if d['installs_indexed'] else '未知'} | 登记量，不代表活跃用户 |")
 print()
 if d['assets']:
     print("## 附件下载明细\n")
@@ -412,6 +305,7 @@ if d['assets']:
 PY
 
 echo
-echo "  历史已追加: $HIST_JSONL"
+mv "$TMP/latest.md" "$LATEST_MD"
+echo "  历史已更新: $HIST_JSONL"
 echo "  最新快照:   $LATEST_MD"
 echo "  看增速趋势: ./stats.sh --history"

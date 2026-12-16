@@ -11,7 +11,7 @@ PLIST_DST="$HOME/Library/LaunchAgents/$LABEL.plist"
 DATA_DIR="$HOME/.local/share/second-take-metrics"
 
 PURGE=0
-[ "${1:-}" = "--purge" ] && PURGE=1
+case "$#:${1:-}" in 0:) ;; 1:--purge) PURGE=1 ;; *) echo "usage: $0 [--purge]" >&2; exit 2 ;; esac
 
 echo "==> 卸载 $LABEL"
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null && echo "  ✓ bootout 成功" \

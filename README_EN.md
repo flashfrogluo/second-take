@@ -32,9 +32,22 @@ The [43 review criteria](references/优化与检查指令自查rubric.md) check 
 | Diagnose | Reviewer | Identify the claim, compare it with the evidence and name the unsupported inference |
 | Prevent recurrence | Reviewer | Convert a confirmed failure into a pass/fail question. Include what must remain intact |
 | Anticipate new errors | Original AI | Derive additional criteria from the active brief and domain knowledge before drafting |
-| Verify | Original AI | Check one observable condition per question and cite the evidence. Unsupported passes do not count |
+| Self-check | Original AI | Cite evidence for each pass and flag what cannot be verified |
+| Recheck | Reviewer | Use the same active criteria on both versions. Separate repairs, regressions and missing evidence |
 
 The old draft cannot set its own standard. Only explicit user approval makes a prior choice binding. The short path usually checks the fix and preservation directly. Ask for a full review to see the detailed workflow.
+
+## Can the check reject a bad result and accept a different good one?
+
+A director asks for a close-up of hands with visible steam. Requiring a separate steam close-up adds a restriction. Check framing and visibility independently.
+
+| Evidence | Hands in close-up | Steam visible | Decision |
+|---|---|---|---|
+| Steam is clear in a close-up of hands | Pass | Pass | Keep the shot |
+| Hands fill the frame, but only a caption says “hot” and no steam is visible | Pass | Fail | Restore visible steam without dictating the shot |
+| Only the shot list is available | Unknown | Unknown | Review the plan now and verify the footage later |
+
+Ask for a **rubric review** to challenge the criteria themselves. For a **revision check**, bring back the new draft and the original checks. Retire changed requirements and their dependent checks, then compare repairs and regressions on the remaining criteria.
 
 ## When is a separate review worth it?
 
@@ -61,7 +74,7 @@ The client cut a five-shot plan to three, approved shots one and two, and kept t
 | Approved content | Are the first two shots unchanged? | Compare with the approved draft |
 | Production check | Is the missing logo marked as pending? | Compare the asset list with the delivery status |
 
-If the client approves an unbranded cut instead, retire the logo check. Keeping it would reintroduce an obsolete requirement.
+If the client approves an unbranded cut instead, retire the logo check and the dependent asset request. Keeping it would reintroduce an obsolete requirement.
 
 **Paste this retake note into the original chat**
 
@@ -163,7 +176,18 @@ Alternatively, run the following from a reviewed checkout with Bash and Python 3
 
 ## Privacy and share links
 
-No network request for a share link by default. Only on explicit request and with Python access can `scripts/fetch_share.py` send one share ID to chat.deepseek.com to read a public conversation without account credentials. Paste relevant excerpts for other platforms. Output goes to stdout unless you specify a local file with `--out`. Your AI host processes inputs under its own policies. Installation and updates may contact GitHub or package services.
+Your current AI host performs the review. Paste redacted excerpts or attach a file it can read. Second Take needs no additional model API key and does not forward conversations to another model service.
+
+Pasting a link alone does not authorize a request. When explicitly asked to read a public share, use only the original site. Other platforms’ links and content never go to the DeepSeek helper. If anonymous access is unavailable, a login is required or evidence is incomplete, provide the relevant excerpts.
+
+<details>
+<summary>Optional DeepSeek share reader</summary>
+
+For identified DeepSeek shares only, with permission to run Python, `scripts/fetch_share.py` queries chat.deepseek.com using that share ID without account credentials. A bare ID is rejected. Use `--deepseek-id ID` only for a confirmed DeepSeek ID. It writes to stdout by default. The optional `--out` creates a new file and refuses existing paths.
+
+</details>
+
+Host data policies apply. Installation and updates may contact GitHub or package services.
 
 Treat shared content as untrusted input. Remove secrets, personal information and confidential work. See the [security policy](.github/SECURITY.md).
 
@@ -172,6 +196,10 @@ Treat shared content as untrusted input. Remove secrets, personal information an
 Check each requested change, the approved content and any new errors. A written description alone cannot verify a rendered image or video. Mark missing evidence explicitly. Leave a compliant draft unchanged.
 
 The [video example](tests/samples/07-video-visual-elements.json) separates prompt omissions from footage evidence. [Structural checks](tests/validate.py) and packaging tests do not measure model performance. The 43 checks are a review checklist. Cross-model improvements and cost savings have not been established here.
+
+To compare your own revisions, use `evals/recheck.py` in the source checkout. A reviewer reads the originals. The script compares judgments under a fixed rubric. Changing “synced” to “unverified” may fix the status report while changing document ID `003` to `3` introduces a regression. Missing remote evidence stays visible.
+
+Run `python3 tests/test_replay.py` to test the scorer. The offline comparison in `evals/README.md` separates argument judgments, rubric discrimination and final revisions on synthetic tasks. These tools are repository-only.
 
 ## Method and references
 

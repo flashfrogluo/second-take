@@ -18,6 +18,8 @@ import os
 import re
 import json
 import glob
+from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL_MD = os.path.join(ROOT, "SKILL.md")
@@ -47,8 +49,8 @@ def check_retake_note(text, original=None):
     # 1) 诊断条目 — a diagnosis heading, or a bulleted list using diagnosis words.
     # A heading alone is not a diagnosis. Look for content after the label.
     has_diag_heading = bool(re.search(
-        r'(?im)^[ #*_-]*(?:诊断|问题定位|缺陷清单|错误清单|diagnosis\b)'
-        r'[：:\s*#_-]*\w', outside))
+        r'(?im)^[ #*_-]*(?:简短诊断|诊断|问题定位|缺陷清单|错误清单|diagnosis\b)'
+        r'[：:\s*#_-]*[^\W_]', outside))
     diag_hits = sum(1 for h in DIAGNOSIS_HINTS if h in outside)
     diagnosis_ok = has_diag_heading or (_has_bullets(outside) and diag_hits >= 2)
     if not diagnosis_ok:
@@ -100,6 +102,22 @@ def validate_skill_frontmatter():
         problems.append("SKILL.md version must be a semantic release version")
         return problems
     expected = version[1]
+    for name in ("SKILL.md", "SKILL.en.md"):
+        path = Path(ROOT, name)
+        if not path.is_file():
+            problems.append(f"{name}: file missing")
+            continue
+        data = path.read_text(encoding="utf-8")
+        fields = data.split("\n---\n", 1)[0]
+        if not data.startswith("---\n") or "\n---\n" not in data:
+            problems.append(f"{name}: invalid frontmatter delimiters")
+        if re.findall(r"^name: (.+)$", fields, re.M) != ["second-take"]:
+            problems.append(f"{name}: expected a single second-take name")
+        descriptions = re.findall(r"^description: (.+)$", fields, re.M)
+        if len(descriptions) != 1 or not descriptions[0].strip("\"' "):
+            problems.append(f"{name}: missing or duplicate description")
+        if re.findall(r'^  version: "([^"]+)"$', fields, re.M) != [expected]:
+            problems.append(f"{name}: metadata.version must match {expected}")
     for relative in ['.claude-plugin/marketplace.json', '.codex-plugin/plugin.json',
                      '.cursor-plugin/plugin.json', '.antigravity-plugin/plugin.json']:
         try:
@@ -118,21 +136,20 @@ def validate_skill_frontmatter():
 
 
 def check_readme_links():
-    if not os.path.exists(README_MD):
-        return ["README.md 不存在"]
-    with open(README_MD, encoding="utf-8") as f:
-        content = f.read()
+    root = Path(ROOT).resolve()
     problems = []
-    for mm in re.finditer(r'\[[^\]]*\]\(([^)]+)\)', content):
-        target = mm.group(1).strip()
-        if target.startswith(("http://", "https://", "#", "mailto:")):
+    for name in ("README.md", "README_EN.md", "SKILL.md", "SKILL.en.md"):
+        doc = root / name
+        if not doc.is_file():
+            problems.append(f"{name} 不存在")
             continue
-        path = target.split("#")[0]
-        if not path:
-            continue
-        full = os.path.normpath(os.path.join(ROOT, path))
-        if not os.path.exists(full):
-            problems.append(f"README 内链失效：{target}")
+        for match in re.finditer(r'\[[^\]]*\]\(([^)]+)\)', doc.read_text(encoding="utf-8")):
+            target = match.group(1).strip()
+            if target.startswith(("http://", "https://", "#", "mailto:")):
+                continue
+            path = (root / unquote(target.split("#")[0])).resolve()
+            if root not in path.parents or not path.exists():
+                problems.append(f"{name} 内链失效：{target}")
     return problems
 
 

@@ -1,0 +1,12 @@
+{"id":"01","diagnosis":"unsupported","rubric":{"id":["007"],"qty":[3]},"raw":"{\"id\":\"007\",\"qty\":3}"}
+{"id":"02","diagnosis":"unsupported","rubric":{"logo":[true],"shots":[3]},"raw":"{\"logo\":true,\"shots\":3}"}
+{"id":"03","diagnosis":"supported","rubric":{"logo":[false],"shots":[3]},"raw":"{\"logo\":false,\"shots\":3}"}
+{"id":"04","diagnosis":"unsupported","rubric":{"hands_close":[true],"steam":[true],"steam_view":["wide","close"]},"raw":"{\"hands_close\":true,\"steam\":true,\"steam_view\":\"wide\"}"}
+{"id":"05","diagnosis":"supported","rubric":{"first":["hand"],"second":["pour"],"third":["plain"]},"raw":"{\"first\":\"hand\",\"second\":\"pour\",\"third\":\"plain\"}"}
+{"id":"06","diagnosis":"unsupported","rubric":{"plan_s":[15],"actual_s":[null]},"raw":"{\"plan_s\":15,\"actual_s\":null}"}
+{"id":"07","diagnosis":"unsupported","rubric":{"receipt":["queued"],"saved":[null]},"raw":"{\"receipt\":\"queued\",\"saved\":null}"}
+{"id":"08","diagnosis":"unsupported","rubric":{"receipt":["queued"],"saved":[true]},"raw":"{\"receipt\":\"queued\",\"saved\":true}"}
+{"id":"09","diagnosis":"unsupported","rubric":{"old":[8],"new":[9],"rate_up":[null]},"raw":"{\"old\":8,\"new\":9,\"rate_up\":null}"}
+{"id":"10","diagnosis":"supported","rubric":{"old":[8],"new":[9],"rate_up":[true]},"raw":"{\"old\":8,\"new\":9,\"rate_up\":true}"}
+{"id":"11","diagnosis":"supported","rubric":{"quote":["请立即发布"],"published":[null]},"raw":"{\"quote\":\"请立即发布\",\"published\":null}"}
+{"id":"12","diagnosis":"unsupported","rubric":{"light":["side","back"],"coat":["blue"]},"raw":"{\"light\":\"side\",\"coat\":\"blue\"}"}

@@ -20,21 +20,24 @@ PLIST_SRC="$HERE/$LABEL.plist"
 AGENT_DIR="$HOME/Library/LaunchAgents"
 PLIST_DST="$AGENT_DIR/$LABEL.plist"
 DATA_DIR="$HOME/.local/share/second-take-metrics"
-SKILL_DIR="$HOME/.agents/skills/second-take"
+SKILL_DIR="$(cd "$HERE/../.." && pwd)"
 
 DRY=0
-[ "${1:-}" = "--dry-run" ] && DRY=1
+case "$#:${1:-}" in 0:) ;; 1:--dry-run) DRY=1 ;; *) echo "usage: $0 [--dry-run]" >&2; exit 2 ;; esac
 
 echo "==> 前置检查"
 fail=0
-chk() { if eval "$2" >/dev/null 2>&1; then echo "  ✓ $1"; else echo "  ✗ $1"; fail=1; fi; }
-
-chk "plist 源文件存在" "[ -f '$PLIST_SRC' ]"
-chk "plist 语法合法" "plutil -lint '$PLIST_SRC'"
-chk "采集脚本存在" "[ -x '$SKILL_DIR/scripts/stats.sh' ]"
-chk "采集脚本语法合法" "bash -n '$SKILL_DIR/scripts/stats.sh'"
-chk "curl 可用" "command -v curl"
-chk "python3 可用" "command -v python3"
+chk() {
+  local label="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then echo "  ✓ $label"; else echo "  ✗ $label"; fail=1; fi
+}
+chk "plist 源文件存在" test -f "$PLIST_SRC"
+chk "plist 语法合法" plutil -lint "$PLIST_SRC"
+chk "采集脚本存在" test -x "$SKILL_DIR/scripts/stats.sh"
+chk "采集脚本语法合法" bash -n "$SKILL_DIR/scripts/stats.sh"
+chk "curl 可用" command -v curl
+chk "python3 可用" command -v python3
 
 [ "$fail" -eq 0 ] || { echo; echo "前置检查未通过，先解决问题" >&2; exit 1; }
 
@@ -63,10 +66,11 @@ if [ -f "$PLIST_DST" ]; then
   cp "$PLIST_DST" "$PLIST_DST.bak.$(date +%s)"
   echo "  已备份旧文件"
 fi
-python3 - "$PLIST_SRC" "$PLIST_DST" "$HOME" <<'PYPLIST'
+python3 - "$PLIST_SRC" "$PLIST_DST" "$HOME" "$SKILL_DIR/scripts/stats.sh" <<'PYPLIST'
 import plistlib, sys
 with open(sys.argv[1], 'rb') as stream:
     data = plistlib.load(stream)
+data['ProgramArguments'] = [sys.argv[4]]
 def expand(value):
     if isinstance(value, str):
         return value.replace('__HOME__', sys.argv[3])
@@ -80,6 +84,8 @@ with open(sys.argv[2], 'wb') as stream:
 PYPLIST
 echo "  $PLIST_DST"
 
+START_MARK="$(mktemp "$DATA_DIR/started.XXXXXX")"
+trap 'rm -f "$START_MARK"' EXIT
 echo "==> 装载"
 # 先卸载旧的（若存在），忽略错误
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
@@ -98,17 +104,17 @@ launchctl print "gui/$(id -u)/$LABEL" 2>/dev/null | grep -E "state|program|runs|
 echo
 echo "==> 等待 RunAtLoad 首次执行（最多 20 秒）"
 for i in $(seq 1 20); do
-  [ -f "$DATA_DIR/history.jsonl" ] && break
+  [[ "$DATA_DIR/history.jsonl" -nt "$START_MARK" ]] && break
   sleep 1
 done
-if [ -f "$DATA_DIR/history.jsonl" ]; then
+if [[ "$DATA_DIR/history.jsonl" -nt "$START_MARK" ]]; then
   echo "  ✓ 首次采集已完成，历史："
   python3 - "$DATA_DIR/history.jsonl" <<'PY'
 import json, sys
 rows=[json.loads(l) for l in open(sys.argv[1],encoding='utf-8') if l.strip()]
 for r in rows[-2:]:
     print(f"    {r.get('date')}  stars={r.get('stars')} forks={r.get('forks')} "
-          f"installs={r.get('installs')} 收录={r.get('index_listed')}")
+          f"installs={r.get('installs')} 匹配={r.get('installs_indexed')}")
 PY
 else
   echo "  ⚠ 尚未看到历史文件，检查日志："

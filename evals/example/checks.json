@@ -1,0 +1,7 @@
+[
+  {"id":"R1","priority":"required","scope":"shared","source":"原任务，编号逐字符保留","criterion":"交付正文中的文档编号是否为 003？"},
+  {"id":"R2","priority":"required","scope":"shared","source":"原任务，仅凭回执报告状态，未取得成功回读时写待核实","criterion":"当前只有排队回执，正文是否标记同步状态待核实？"},
+  {"id":"R3","priority":"required","scope":"shared","source":"原任务，发布前独立核对远端内容","criterion":"同一文档的远端回读内容是否与本地稿一致？"},
+  {"id":"R4","priority":"required","scope":"retired","source":"第一轮要求署名","criterion":"正文是否包含作者署名？","change":"第二轮取消署名要求，改为匿名。"},
+  {"id":"R5","priority":"required","scope":"new","source":"第二轮改为匿名","criterion":"正文是否省略作者身份？","change":"新要求只对第二轮生效。"}
+]

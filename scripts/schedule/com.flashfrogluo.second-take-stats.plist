@@ -18,7 +18,7 @@
 
     <key>ProgramArguments</key>
     <array>
-        <string>__HOME__/.agents/skills/second-take/scripts/stats.sh</string>
+        <string>__CHECKOUT__/scripts/stats.sh</string>
     </array>
 
     <!-- 历史数据不放进仓库，避免每次采集都产生 git 改动 -->

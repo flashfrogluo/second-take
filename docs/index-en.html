@@ -272,13 +272,13 @@
     <div class="ar">→</div>
     <div class="step"><b>② Diagnosis</b><span>observable gaps<br/>and what to keep</span></div>
     <div class="ar">→</div>
-    <div class="step"><b>③ Retake note</b><span>重拍单<br/>a copyable revision brief</span></div>
+    <div class="step"><b>③ Retake note</b><span>what to fix<br/>and preserve</span></div>
     <div class="ar">→</div>
     <div class="step"><b>④ Paste back</b><span>the original AI<br/>answers again from it</span></div>
     <div class="ar">→</div>
-    <div class="step done"><b>⑤ Output</b><span>the original AI<br/>delivers a better result</span></div>
+    <div class="step done"><b>⑤ Recheck</b><span>check repairs<br/>and regressions</span></div>
     <div class="loop">
-      <span class="loop-t">Not satisfied → back to ③ for a pick-up</span>
+      <span class="loop-t">Recheck the revision against the active brief</span>
     </div>
   </div>
   <div class="diagfoot">
@@ -295,7 +295,7 @@
   <h2 id="modes">Five modes</h2>
   <div class="modes">
     <div class="m"><b>Reshoot</b><span>Core invalid or an explicit rewrite request — full rewrite</span></div>
-    <div class="m"><b>Pick-up</b><span>Later rounds — change only what you name, keep the rest</span></div>
+    <div class="m"><b>Pick-up</b><span>Fix a local problem while preserving approved work</span></div>
     <div class="m"><b>Final cut</b><span>Deadlock or conflicting versions — make the trade-off call</span></div>
     <div class="m"><b>Color grading</b><span>Subject holds — polish expression and style only</span></div>
     <div class="m"><b>Packaging</b><span>Meets the bar — turn it into a summary, map or chart</span></div>
@@ -316,13 +316,14 @@
   <p class="note">How a full review works</p>
   <ul class="extra">
 <li>The reviewer turns confirmed failures into checks the original AI cannot relax.</li>
-<li>The original AI adds task-specific checks, then verifies each item against evidence.</li>
+<li>The original AI adds task-specific checks and verifies the draft.</li>
+<li>Reuse each check on revision. Reject faulty outputs and allow valid alternatives.</li>
   </ul>
 
   <hr/>
 
   <h2 id="install">Install</h2>
-  <p class="note">Links are not fetched by default. Only an explicit request can trigger a single DeepSeek share lookup. Upgrading from 1.7.4 or earlier? Follow the migration instructions in the README.</p>
+  <p class="note">Reviews stay with the current host. Link access is off by default. Only explicitly requested public shares may be read at their source. Upgrading from 1.7.4 or earlier? Follow the migration instructions in the README.</p>
   <div class="install">
     <div class="cmd">
       <code id="cmd">npx skills add flashfrogluo/second-take</code>
@@ -351,7 +352,7 @@
     <a href="https://github.com/flashfrogluo/second-take/blob/main/README_EN.md"><b>README.md</b><span>Full manual · read first</span></a>
     <a href="https://github.com/flashfrogluo/second-take/blob/main/prompts/abc-en.md"><b>prompts/abc-en.md</b><span>Try without installing · generic (A/B/C)</span></a>
   </div>
-  <p class="note">By <a href="https://github.com/flashfrogluo">@flashfrogluo</a> — film background, now building and reviewing AI work. If this is useful, a star is the only signal I get that someone is using it.</p>
+  <p class="note">By <a href="https://github.com/flashfrogluo">@flashfrogluo</a> — film background, now building and reviewing AI work. Feedback on concrete cases is welcome.</p>
 
   <footer>© flashfrogluo · Second Take ｜ MIT License</footer>
 </div>

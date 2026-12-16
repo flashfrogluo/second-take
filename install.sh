@@ -24,7 +24,7 @@ while [ $# -gt 0 ]; do
     --version)    [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || { echo "--version 缺少版本号" >&2; exit 2; }; VERSION="$2"; shift 2 ;;
     -h|--help)    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*)           echo "未知参数: $1" >&2; exit 2 ;;
-    *)            TARGET="$1"; shift ;;
+    *)            [[ -z "$TARGET" && -n "$1" ]] || { echo "仅接受一个非空目标目录" >&2; exit 2; }; TARGET="$1"; shift ;;
   esac
 done
 [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "无效仓库名称: $REPO" >&2; exit 2; }
@@ -32,6 +32,7 @@ if [[ -n "$VERSION" ]]; then
   [[ "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]] || { echo "无效版本号: $VERSION" >&2; exit 2; }
   VERSION="${VERSION#v}"
 fi
+if [[ "$FROM_LOCAL" -eq 1 && -n "$VERSION" ]]; then echo "--from-local 与 --version 不可同时使用" >&2; exit 2; fi
 TARGET="${TARGET:-$HOME/.workbuddy/skills/second-take}"
 SRC="$(cd "$(dirname "$0")" && pwd)"
 
@@ -50,7 +51,7 @@ if [ "$FROM_LOCAL" -eq 1 ]; then
   install_from "$SRC"
 else
   command -v curl >/dev/null || { echo "远端安装需要 curl" >&2; exit 1; }
-  command -v unzip >/dev/null || { echo "远端安装需要 unzip" >&2; exit 1; }
+
   TMP="$(mktemp -d)"
   trap 'rm -rf "$TMP"' EXIT
   BASE="${DOWNLOAD_BASE:-https://github.com/$REPO/releases}"
@@ -79,12 +80,8 @@ PYVERSION
     echo "==> 尝试 Release 附件: $cand"
     rm -rf "$TMP/src"; rm -f "$TMP/pkg.zip"
     curl -fsSL -m 180 --retry 5 --retry-all-errors "$cand" -o "$TMP/pkg.zip" 2>/dev/null || continue
-    unzip -q "$TMP/pkg.zip" -d "$TMP/src" 2>/dev/null || continue
-    if [[ -f "$TMP/src/SKILL.md" ]]; then
-      SRC="$TMP/src"
-    else
-      SRC="$(find "$TMP/src" -maxdepth 2 -name SKILL.md -print -quit 2>/dev/null | xargs -r dirname)"
-    fi
+    python3 "$PACKAGER" --extract "$TMP/pkg.zip" "$TMP/src" || continue
+    SRC="$TMP/src"
     if [[ -f "${SRC:-}/SKILL.md" ]]; then
       actual="$(sed -n -E 's/^[[:space:]]*version:[[:space:]]*"?([^"[:space:]]+)"?.*$/\1/p' "$SRC/SKILL.md" | head -n 1)"
       if [[ "$actual" = "$VERSION" ]]; then GOT=1; break; fi
@@ -97,8 +94,8 @@ PYVERSION
     echo "==> Release 附件不可用，改用同版本 Tag 源码包: v$VERSION"
     curl -fsSL -m 180 "https://codeload.github.com/$REPO/tar.gz/refs/tags/v$VERSION" -o "$TMP/pkg.tar.gz" \
       || { echo "无法获取 v${VERSION}；不会静默安装 main" >&2; exit 1; }
-    rm -rf "$TMP/src"; mkdir -p "$TMP/src"
-    tar -xzf "$TMP/pkg.tar.gz" -C "$TMP/src" --strip-components=1
+    rm -rf "$TMP/src"
+    python3 "$PACKAGER" --extract "$TMP/pkg.tar.gz" "$TMP/src"
     SRC="$TMP/src"
   fi
 
