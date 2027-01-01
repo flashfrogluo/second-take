@@ -29,3 +29,6 @@ evals/pilot.jsonl
 evals/REVIEW.md
 tests/test_recheck.py
 tests/site.mjs
+
+evals/preflight.py
+tests/test_preflight.py

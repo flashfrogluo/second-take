@@ -9,6 +9,8 @@
 
 ## Reasoning Diagnostics & Adaptive Rubrics for AI Agents
 
+For authorized edits, show a short retake note before acting, then verify the original issue. For handoff, ask for a copyable note for another chat or model. For review alone, ask for findings only. Without a separate record, timing cannot be verified.
+
 > **Turn reasoning failures into verifiable criteria for the next attempt.**
 
 Second Take is an open-source Agent Skill for diagnosing reasoning errors and building task-specific rubrics.
@@ -69,7 +71,7 @@ The client cut a five-shot plan to three, approved shots one and two, and kept t
 
 | Source | Selected rubric question | Evidence |
 |---|---|---|
-| Prior failure | Does shot three end with a logo hold? | Final action in the new shot list |
+| Prior failure | Is the logo visible at the end of shot three? | Final action in the new shot list |
 | Updated brief | Are there exactly three shots? | Shot count |
 | Approved content | Are the first two shots unchanged? | Compare with the approved draft |
 | Production check | Is the missing logo marked as pending? | Compare the asset list with the delivery status |
@@ -80,7 +82,7 @@ If the client approves an unbranded cut instead, retire the logo check and the d
 
 ```text
 Keep the three-shot plan. The earlier five-shot brief has been superseded.
-Keep shots one and two verbatim. Preserve the action and duration of shot three and end it with a logo hold.
+Preserve approved content in shots one and two. Show the logo at the end of shot three without prescribing a hold.
 Mark the asset as pending if the file is missing. Do not invent a brand or claim the composite is finished.
 Before drafting, add verifiable production checks without relaxing the requirements above.
 Check the evidence for each item in the combined list. Return only the revised shot list.
